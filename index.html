@@ -1,593 +1,714 @@
 <!DOCTYPE html>
-<html lang="es-HN">
+<html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mora Pro — Control de cobro</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1877F2">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mora MP">
+<title>Control de Mora · Más Pisto</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
-:root{
-  --bg:#F5F1E9; --card:#FFFDF8; --ink:#1F1B16; --ink-2:#3E3830; --muted:#857C6E;
-  --line:#E4DCCE; --line-2:#F0EAE0;
-  --terra:#C4553A; --terra-soft:#FBEDE8;
-  --moss:#5C7A56; --moss-soft:#EDF2EB;
-  --amber:#C08A2E; --amber-soft:#FBF2E0;
-  --slate:#3C5A73; --slate-soft:#EAF0F5;
-  --r:14px; --r-sm:9px;
-  --sh:0 1px 2px rgba(31,27,22,.05), 0 6px 18px -10px rgba(31,27,22,.16);
-  --sb:236px;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{max-width:100vw;overflow-x:hidden}
-body{
-  background:var(--bg); color:var(--ink);
-  font-family:'Inter Tight',system-ui,sans-serif; font-size:14px; line-height:1.5;
-  -webkit-font-smoothing:antialiased;
-}
-.mono{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
-.serif{font-family:'Fraunces',Georgia,serif;font-style:italic;font-weight:600;letter-spacing:-.01em}
-button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
-button{cursor:pointer;border:none;background:none}
-:focus-visible{outline:2px solid var(--slate);outline-offset:2px;border-radius:4px}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  :root{
+    --azul:#1877F2; --azul-oscuro:#0B5AD6; --azul-tinta:#0A2A66;
+    --amarillo:#FFD400; --amarillo-oscuro:#E6BE00;
+    --cielo:#EAF3FF; --gris:#5B6B82; --linea:#DCE6F5;
+    --error:#D63B3B; --error-lt:#FFF0F0;
+    --ok:#1F9D57; --ok-lt:#EFFAF3;
+    --amber:#B7791F; --amber-lt:#FFF8E6;
+    --fondo:#F7FAFF;
+    --sombra:0 10px 40px rgba(11,90,214,.12);
+    --sombra-sm:0 2px 8px rgba(11,90,214,.07);
+    --m0:#1F9D57; --m1:#C9930B; --m2:#E07B39; --m3:#D63B3B; --m4:#9E1F1F;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:'Inter',system-ui,sans-serif;color:var(--azul-tinta);background:var(--fondo);
+    line-height:1.5;-webkit-font-smoothing:antialiased;overflow:hidden}
+  button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+  :focus-visible{outline:3px solid rgba(24,119,242,.35);outline-offset:1px}
+  h1,h2,h3,h4{font-family:'Poppins';letter-spacing:-.3px}
+  a{color:var(--azul)}
+  .oculto{display:none!important}
+  @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
-/* ---------- LOGIN ---------- */
-#login{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:200;padding:20px}
-.login-card{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:34px 30px}
-.login-mark{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
-.login-mark .dot{width:9px;height:9px;border-radius:50%;background:var(--terra);align-self:center}
-.login-card h1{font-family:'Fraunces',serif;font-style:italic;font-weight:600;font-size:27px;letter-spacing:-.02em}
-.login-card p.sub{color:var(--muted);font-size:13px;margin-bottom:24px}
-.field{margin-bottom:14px}
-.field label{display:block;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
-.inp{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:var(--r-sm);background:#fff;transition:border-color .15s}
-.inp:focus{outline:none;border-color:var(--slate);box-shadow:0 0 0 3px var(--slate-soft)}
-textarea.inp{resize:vertical;min-height:74px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 18px;border-radius:var(--r-sm);font-weight:600;font-size:13.5px;transition:filter .15s,transform .05s}
-.btn:active{transform:translateY(1px)}
-.btn-primary{background:var(--ink);color:#FFFDF8;width:100%}
-.btn-primary:hover{filter:brightness(1.25)}
-.btn-terra{background:var(--terra);color:#fff}
-.btn-moss{background:var(--moss);color:#fff}
-.btn-ghost{border:1px solid var(--line);background:var(--card)}
-.btn-ghost:hover{background:var(--line-2)}
-.btn-sm{padding:7px 12px;font-size:12.5px}
-.btn[disabled]{opacity:.5;pointer-events:none}
-.err{background:var(--terra-soft);color:var(--terra);border:1px solid #F0D5CB;padding:9px 12px;border-radius:var(--r-sm);font-size:12.5px;margin-bottom:14px}
+  /* ===== ACCESO ===== */
+  #login{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto;
+    background:radial-gradient(1100px 600px at 100% -10%,rgba(24,119,242,.10),transparent 60%),
+               radial-gradient(900px 500px at -10% 110%,rgba(255,212,0,.10),transparent 55%),var(--fondo)}
+  .login-box{width:100%;max-width:380px;margin:auto}
+  .brand{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:20px}
+  .brand svg{width:44px;height:44px;flex:none}
+  .brand .name{font-family:'Poppins';font-weight:800;font-size:26px;color:var(--azul);letter-spacing:-.5px;line-height:1}
+  .brand .tag{font-family:'Poppins';font-weight:600;font-size:9.5px;letter-spacing:1.5px;color:var(--gris);margin-top:2px}
+  .login-card{background:#fff;border:1px solid var(--linea);border-radius:22px;box-shadow:var(--sombra);overflow:hidden}
+  .login-hero{background:linear-gradient(135deg,var(--azul),var(--azul-oscuro));color:#fff;padding:24px 26px;position:relative;overflow:hidden}
+  .login-hero::after{content:"";position:absolute;right:-70px;top:-70px;width:200px;height:200px;
+    background:radial-gradient(circle,rgba(255,212,0,.35),transparent 70%);border-radius:50%}
+  .login-hero .eyebrow{font-family:'Poppins';font-weight:700;font-size:11px;letter-spacing:2px;color:var(--amarillo);text-transform:uppercase;position:relative}
+  .login-hero h1{font-size:24px;font-weight:800;margin-top:5px;position:relative}
+  .login-body{padding:24px 26px 26px}
+  .msg{border-radius:12px;padding:11px 13px;font-size:12.5px;margin-bottom:15px;line-height:1.5}
+  .msg.no{background:var(--error-lt);color:var(--error);border:1px solid #F3C4C4}
+  .msg.ok{background:var(--ok-lt);color:var(--ok);border:1px solid #C4E7D2}
+  .msg a{color:inherit}
+  .pie-nota{font-size:11.5px;color:var(--gris);margin-top:14px;text-align:center}
 
-/* ---------- SHELL ---------- */
-#app{display:none}
-.sidebar{position:fixed;left:0;top:0;bottom:0;width:var(--sb);background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:60}
-.brand{padding:20px 20px 14px;border-bottom:1px solid var(--line-2)}
-.brand-name{font-family:'Fraunces',serif;font-style:italic;font-weight:600;font-size:20px;letter-spacing:-.02em;display:flex;align-items:center;gap:7px}
-.brand-name .dot{width:8px;height:8px;border-radius:50%;background:var(--terra)}
-.brand-meta{font-size:11px;color:var(--muted);margin-top:3px;letter-spacing:.04em;text-transform:uppercase;font-weight:600}
-.nav{flex:1;overflow-y:auto;padding:12px 10px}
-.nav-item{display:flex;align-items:center;gap:10px;width:100%;padding:9px 11px;border-radius:var(--r-sm);color:var(--ink-2);font-weight:500;font-size:13.5px;text-align:left;margin-bottom:2px}
-.nav-item:hover{background:var(--line-2)}
-.nav-item.on{background:var(--ink);color:#FFFDF8}
-.nav-item .badge{margin-left:auto;background:var(--terra);color:#fff;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:20px;font-family:'JetBrains Mono',monospace}
-.nav-item.on .badge{background:#FFFDF8;color:var(--ink)}
-.nav-sep{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:14px 11px 6px}
-.user-box{padding:13px 16px;border-top:1px solid var(--line-2);display:flex;align-items:center;gap:10px}
-.avatar{width:32px;height:32px;border-radius:50%;background:var(--ink);color:#FFFDF8;display:grid;place-items:center;font-weight:700;font-size:12.5px;flex-shrink:0}
-.user-box .n{font-weight:600;font-size:13px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.user-box .r{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+  /* ===== ESTRUCTURA ===== */
+  #app{display:none;height:100dvh;min-height:0}
+  .shell{display:flex;height:100dvh;min-height:0}
+  .side{width:232px;flex:none;background:#fff;border-right:1px solid var(--linea);
+    display:flex;flex-direction:column;min-height:0;transition:margin-left .22s ease}
+  .side.cerrada{margin-left:-232px}
+  .side-top{padding:18px 16px;border-bottom:1px solid var(--linea)}
+  .side-brand{display:flex;align-items:center;gap:10px}
+  .side-brand svg{width:32px;height:32px;flex:none}
+  .side-brand .name{font-family:'Poppins';font-weight:800;font-size:19px;color:var(--azul);line-height:1}
+  .side-brand .tag{font-family:'Poppins';font-weight:600;font-size:7.5px;letter-spacing:1.2px;color:var(--gris);margin-top:1px}
+  .nav{flex:1;padding:12px 10px;overflow-y:auto}
+  .nav-i{display:flex;align-items:center;gap:11px;width:100%;padding:11px 12px;border:0;background:none;
+    border-radius:11px;cursor:pointer;text-align:left;font-family:'Poppins';font-weight:600;
+    font-size:14px;color:var(--gris);margin-bottom:3px}
+  .nav-i:hover{background:var(--cielo);color:var(--azul)}
+  .nav-i.on{background:var(--azul);color:#fff}
+  .nav-i svg{width:18px;height:18px;flex:none}
+  .nav-i .cnt{margin-left:auto;font-size:11px;font-weight:700;background:var(--error);color:#fff;padding:1px 7px;border-radius:9px}
+  .nav-i.on .cnt{background:rgba(255,255,255,.28)}
+  .nav-sep{font-family:'Poppins';font-weight:700;font-size:9.5px;letter-spacing:1.4px;text-transform:uppercase;
+    color:var(--gris);padding:14px 12px 6px;opacity:.7}
+  .side-pie{padding:12px;border-top:1px solid var(--linea)}
+  .yo{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:11px;background:var(--cielo)}
+  .yo-av{width:32px;height:32px;border-radius:50%;background:var(--azul);color:#fff;flex:none;
+    display:grid;place-items:center;font-family:'Poppins';font-weight:700;font-size:13px}
+  .yo-t{flex:1;min-width:0}
+  .yo-n{font-family:'Poppins';font-weight:600;font-size:13px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .yo-r{font-size:10.5px;color:var(--gris);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+  .top{display:flex;align-items:center;gap:11px;padding:12px 18px;background:#fff;border-bottom:1px solid var(--linea);flex:none}
+  .burger,.icon-btn{width:36px;height:36px;border-radius:10px;border:1.5px solid var(--linea);background:#fff;
+    cursor:pointer;display:grid;place-items:center;flex:none;color:var(--gris)}
+  .burger:hover,.icon-btn:hover{border-color:var(--azul);color:var(--azul)}
+  .burger svg,.icon-btn svg{width:18px;height:18px}
+  .top h2{font-size:18px;font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .top-fecha{font-size:11.5px;color:var(--gris);white-space:nowrap;font-family:'Poppins';font-weight:600}
+  @media(max-width:640px){.top-fecha{display:none}}
+  .cont{flex:1;overflow-y:auto;min-height:0;padding:18px;-webkit-overflow-scrolling:touch}
+  .cont-in{max-width:1080px;margin:0 auto}
+  .scrim{position:fixed;inset:0;background:rgba(10,42,102,.4);z-index:80;display:none}
+  @media(max-width:820px){
+    .side{position:fixed;z-index:90;height:100dvh;box-shadow:var(--sombra)}
+    .scrim.on{display:block}
+    .cont{padding:14px}
+    .tw{margin:0 -14px;padding:0 14px}
+  }
+  .vista{display:none}
+  .vista.on{display:block}
+  .sub-t{font-size:13px;color:var(--gris);margin:-2px 0 16px}
 
-main{margin-left:var(--sb);padding:26px 30px 90px;min-height:100vh;max-width:calc(100vw - var(--sb))}
-.topbar{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
-.page-title{font-family:'Fraunces',serif;font-style:italic;font-weight:600;font-size:29px;letter-spacing:-.025em;line-height:1.1}
-.page-sub{color:var(--muted);font-size:13px;margin-top:3px}
-.view{display:none}
-.view.on{display:block}
+  /* ===== FILTROS ===== */
+  .filtros{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-bottom:16px}
+  .filtros select,.filtros input{width:auto;padding:9px 12px;font-size:13.5px;min-width:132px}
+  .filtros input.busca{min-width:210px;flex:1;max-width:320px}
+  .dash-seg{display:inline-flex;background:#fff;border:1.5px solid var(--linea);border-radius:11px;padding:3px;gap:2px}
+  .dash-seg button{border:0;background:transparent;padding:7px 14px;border-radius:8px;font-size:13px;
+    font-weight:600;color:var(--gris);cursor:pointer;font-family:inherit}
+  .dash-seg button.on{background:var(--azul);color:#fff}
+  .chips-row{display:flex;gap:7px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}
+  .chips-row::-webkit-scrollbar{display:none}
+  .chip{padding:8px 14px;border-radius:999px;border:1.5px solid var(--linea);background:#fff;cursor:pointer;
+    font-size:13.5px;font-weight:500;white-space:nowrap;color:var(--gris)}
+  .chip:hover{border-color:var(--azul)}
+  .chip.on{background:var(--azul);border-color:var(--azul);color:#fff;font-weight:600}
+  .chip .n{margin-left:6px;font-size:11px;opacity:.85}
 
-/* ---------- CARDS ---------- */
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--sh)}
-.card-title{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:13px;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.grid{display:grid;gap:14px}
-.g4{grid-template-columns:repeat(4,1fr)}
-.g3{grid-template-columns:repeat(3,1fr)}
-.g2{grid-template-columns:repeat(2,1fr)}
-.g-2-1{grid-template-columns:2fr 1fr}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px 17px;box-shadow:var(--sh)}
-.stat .lab{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.stat .val{font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:700;letter-spacing:-.03em;margin-top:5px;line-height:1}
-.stat .hint{font-size:11.5px;color:var(--muted);margin-top:5px}
-.stat.acc-terra{border-left:3px solid var(--terra)}
-.stat.acc-moss{border-left:3px solid var(--moss)}
-.stat.acc-amber{border-left:3px solid var(--amber)}
-.stat.acc-slate{border-left:3px solid var(--slate)}
+  /* ===== KPIs Y PANELES ===== */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:16px}
+  .kpi{background:#fff;border:1px solid var(--linea);border-radius:16px;padding:16px 18px;box-shadow:var(--sombra-sm)}
+  .kpi-ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;margin-bottom:11px}
+  .kpi-ico svg{width:18px;height:18px}
+  .kpi-t{font-size:12.5px;color:var(--gris);font-weight:500}
+  .kpi-big{font-family:'Poppins';font-weight:700;font-size:25px;line-height:1.15;margin-top:3px}
+  .kpi-sub{font-size:11.5px;color:var(--gris);margin-top:4px}
+  .i-azul{background:var(--cielo);color:var(--azul)}
+  .i-ok{background:var(--ok-lt);color:var(--ok)}
+  .i-err{background:var(--error-lt);color:var(--error)}
+  .i-amber{background:var(--amber-lt);color:var(--amber)}
+  .i-viol{background:#F3EEFE;color:#7C5CE0}
+  .dash-row{display:grid;gap:14px;margin-bottom:16px}
+  .dash-2{grid-template-columns:1.4fr 1fr}
+  .dash-2b{grid-template-columns:1fr 1fr}
+  @media(max-width:900px){.dash-2,.dash-2b{grid-template-columns:1fr}}
+  .panel-card{background:#fff;border:1px solid var(--linea);border-radius:16px;padding:18px;box-shadow:var(--sombra-sm)}
+  .panel-card h3{font-family:'Poppins';font-size:15px;font-weight:600;margin-bottom:3px}
+  .panel-card .pc-sub{font-size:12px;color:var(--gris);margin-bottom:16px}
+  .pc-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:16px}
+  .pc-head h3{margin-bottom:2px}
+  .pc-head .pc-sub{margin-bottom:0}
+  .pc-head .der{margin-left:auto;flex:none;font-family:'Poppins';font-weight:700;font-size:13px;color:var(--gris)}
 
-/* ---------- TERMOMETRO DE MORA (elemento firma) ---------- */
-.termo{display:flex;height:64px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--line-2)}
-.termo-seg{position:relative;display:flex;flex-direction:column;justify-content:center;padding:0 10px;min-width:0;transition:flex-grow .4s ease}
-.termo-seg .tn{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:17px;line-height:1}
-.termo-seg .tl{font-size:10px;font-weight:600;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.8;margin-top:2px}
-.termo-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:11.5px;color:var(--muted)}
-.termo-legend span{display:flex;align-items:center;gap:5px}
-.termo-legend i{width:9px;height:9px;border-radius:2px;display:inline-block}
+  /* ===== TERMÓMETRO DE MORA ===== */
+  .termo{display:flex;height:72px;border-radius:12px;overflow:hidden;border:1px solid var(--linea);background:#F0F4FA}
+  .termo-seg{display:flex;flex-direction:column;justify-content:center;padding:0 11px;min-width:0;color:#fff;transition:flex-grow .4s ease}
+  .termo-seg .tn{font-family:'Poppins';font-weight:800;font-size:19px;line-height:1}
+  .termo-seg .tl{font-size:10.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.93;margin-top:2px}
+  .termo-leg{display:flex;gap:15px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--gris)}
+  .termo-leg span{display:flex;align-items:center;gap:6px}
+  .termo-leg i{width:10px;height:10px;border-radius:3px;flex:none}
 
-/* ---------- BARRAS ---------- */
-.bar-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line-2)}
-.bar-row:last-child{border-bottom:none}
-.bar-name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bar-track{height:6px;background:var(--line-2);border-radius:4px;overflow:hidden;margin-top:5px}
-.bar-fill{height:100%;border-radius:4px;background:var(--slate);transition:width .5s ease}
-.bar-val{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:14px}
+  /* ===== BARRAS ===== */
+  .hbar{margin-bottom:11px}
+  .hbar:last-child{margin-bottom:0}
+  .hbar-top{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;margin-bottom:5px}
+  .hbar-top .l{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hbar-top .v{color:var(--gris);font-family:'Poppins';font-weight:600;flex:none}
+  .hbar-track{height:9px;background:#F0F4FA;border-radius:6px;overflow:hidden}
+  .hbar-fill{height:100%;border-radius:6px;background:var(--azul);transition:width .5s ease}
 
-/* ---------- TABLA / LISTA ---------- */
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.filters .inp{width:auto;min-width:120px;padding:8px 11px;font-size:13px}
-.filters .inp.search{min-width:230px;flex:1;max-width:340px}
-.cli-list{display:flex;flex-direction:column;gap:8px}
-.cli{display:grid;grid-template-columns:4px 1fr auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 15px 12px 0;box-shadow:var(--sh);cursor:pointer;transition:border-color .15s,transform .06s;overflow:hidden}
-.cli:hover{border-color:var(--ink);transform:translateY(-1px)}
-.cli .strip{align-self:stretch;background:var(--line)}
-.cli-name{font-weight:600;font-size:14.5px;line-height:1.25}
-.cli-meta{font-size:11.5px;color:var(--muted);margin-top:3px;display:flex;gap:9px;flex-wrap:wrap;align-items:center}
-.cli-right{display:flex;align-items:center;gap:14px;flex-shrink:0}
-.cli-atraso{text-align:right}
-.cli-atraso .n{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;line-height:1}
-.cli-atraso .l{font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
-.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:10.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
-.chip.gray{background:var(--line-2);color:var(--muted)}
-.chip.terra{background:var(--terra-soft);color:var(--terra)}
-.chip.moss{background:var(--moss-soft);color:var(--moss)}
-.chip.amber{background:var(--amber-soft);color:var(--amber)}
-.chip.slate{background:var(--slate-soft);color:var(--slate)}
-.empty{text-align:center;padding:46px 20px;color:var(--muted)}
-.empty .t{font-family:'Fraunces',serif;font-style:italic;font-size:19px;color:var(--ink-2);margin-bottom:5px}
-.empty .s{font-size:13px;max-width:380px;margin:0 auto}
+  /* ===== TARJETA DE CLIENTE ===== */
+  .card{background:#fff;border:1px solid var(--linea);border-radius:16px;box-shadow:var(--sombra-sm);
+    padding:15px 16px;margin-bottom:10px;cursor:pointer;transition:border-color .15s,transform .1s;border-left:5px solid var(--linea)}
+  .card:hover{border-color:var(--azul)}
+  .card:active{transform:scale(.995)}
+  .c-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+  .c-nom{font-family:'Poppins';font-weight:600;font-size:15.5px;line-height:1.25;overflow-wrap:anywhere}
+  .c-sub{font-size:11.5px;color:var(--gris);margin-top:2px}
+  .c-dias{text-align:right;flex:none}
+  .c-dias .n{font-family:'Poppins';font-weight:800;font-size:23px;line-height:1}
+  .c-dias .l{font-size:9.5px;color:var(--gris);text-transform:uppercase;letter-spacing:.8px;font-weight:700}
+  .c-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px;align-items:center}
+  .c-ult{font-size:11.5px;color:var(--gris);margin-top:8px}
+  .tag{font-size:11.5px;padding:3px 9px;border-radius:7px;background:var(--fondo);color:var(--gris);border:1px solid var(--linea);white-space:nowrap}
+  .tag.b{background:var(--cielo);color:var(--azul);border-color:#C7DFFB;font-weight:600}
+  .tag.y{background:#FFF8DC;color:#8A6D00;border-color:#F2E08A;font-weight:600}
+  .tag.k{background:var(--ok-lt);color:var(--ok);border-color:#C4E7D2;font-weight:600}
+  .tag.m{background:var(--error-lt);color:var(--error);border-color:#F3C4C4;font-weight:600}
+  .tag.v{background:#F3EEFE;color:#7C5CE0;border-color:#DDCEF5;font-weight:600}
+  .vacio{text-align:center;padding:56px 20px;color:var(--gris)}
+  .vacio svg{opacity:.3;margin-bottom:12px;width:44px;height:44px}
+  .vacio .vt{font-family:'Poppins';font-weight:600;font-size:15.5px;color:var(--azul-tinta);margin-bottom:5px}
+  .vacio p{font-size:13.5px;max-width:400px;margin:0 auto}
 
-table.tbl{width:100%;border-collapse:collapse;font-size:13px}
-table.tbl th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-table.tbl td{padding:9px 10px;border-bottom:1px solid var(--line-2);vertical-align:top}
-table.tbl tr:last-child td{border-bottom:none}
-.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  /* ===== PROMESAS ===== */
+  .prom{display:grid;grid-template-columns:66px 1fr auto;gap:14px;align-items:center;background:#fff;
+    border:1px solid var(--linea);border-left:5px solid var(--azul);border-radius:16px;padding:14px 16px;
+    margin-bottom:10px;box-shadow:var(--sombra-sm)}
+  .prom.vencida{border-left-color:var(--error);background:#FFF8F8}
+  .prom.hoy{border-left-color:var(--amarillo);background:#FFFDF0}
+  .prom.cerrada{border-left-color:var(--linea);opacity:.78}
+  .prom-cuando{text-align:center;flex:none}
+  .prom-cuando .d{font-size:10px;color:var(--gris);text-transform:uppercase;letter-spacing:.7px;font-weight:700}
+  .prom-cuando .h{font-family:'Poppins';font-weight:700;font-size:16px;line-height:1.1;margin-top:2px}
+  .prom-nom{font-family:'Poppins';font-weight:600;font-size:14.5px}
+  .prom-meta{font-size:11.5px;color:var(--gris);margin-top:3px;display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+  .prom-com{font-size:12.5px;margin-top:6px}
+  .prom-acc{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
+  .prom-monto{font-family:'Poppins';font-weight:800;font-size:16px;white-space:nowrap;flex:none}
+  @media(max-width:600px){
+    .prom{grid-template-columns:58px 1fr;row-gap:8px}
+    .prom-monto{grid-column:2;text-align:right}
+  }
 
-/* ---------- MODAL ---------- */
-.overlay{position:fixed;inset:0;background:rgba(31,27,22,.5);backdrop-filter:blur(2px);display:none;align-items:flex-end;justify-content:center;z-index:150;padding:0}
-.overlay.on{display:flex}
-@media(min-width:721px){.overlay{align-items:center;padding:24px}}
-.modal{background:var(--bg);width:100%;max-width:600px;max-height:92vh;overflow-y:auto;border-radius:18px 18px 0 0;box-shadow:0 -8px 40px rgba(0,0,0,.2)}
-@media(min-width:721px){.modal{border-radius:var(--r)}}
-.modal-head{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:18px 22px 14px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;z-index:2}
-.modal-head h3{font-family:'Fraunces',serif;font-style:italic;font-weight:600;font-size:21px;letter-spacing:-.02em;line-height:1.2}
-.modal-head .sub{font-size:12px;color:var(--muted);margin-top:3px}
-.x{width:30px;height:30px;border-radius:50%;background:var(--line-2);display:grid;place-items:center;font-size:16px;color:var(--muted);flex-shrink:0}
-.x:hover{background:var(--line)}
-.modal-body{padding:18px 22px 26px}
-.modal-sec{margin-bottom:20px}
-.modal-sec h4{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
-.opt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:7px}
-.opt{padding:9px 10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);font-size:12.5px;font-weight:500;text-align:center;transition:.12s}
-.opt:hover{border-color:var(--ink-2)}
-.opt.on{background:var(--ink);color:#FFFDF8;border-color:var(--ink)}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.timer{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--muted)}
-.hist-item{border-left:2px solid var(--line);padding:0 0 13px 13px;position:relative}
-.hist-item:before{content:'';position:absolute;left:-4.5px;top:5px;width:7px;height:7px;border-radius:50%;background:var(--line)}
-.hist-item.p:before{background:var(--slate)}
-.hist-item:last-child{padding-bottom:0}
-.hist-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px}
-.hist-c{font-size:13px;color:var(--ink-2);margin-top:3px}
+  /* ===== MODALES ===== */
+  .modal{position:fixed;inset:0;z-index:100;display:none;background:var(--fondo)}
+  .modal.on{display:block}
+  .modal-b{position:absolute;inset:0;display:flex;flex-direction:column;min-height:0}
+  .modal-h{display:flex;align-items:center;gap:12px;padding:12px 20px;background:#fff;
+    border-bottom:1px solid var(--linea);flex:none;box-shadow:var(--sombra-sm);z-index:2}
+  .modal-h .mh-t{flex:1;min-width:0}
+  .modal-h h3{font-size:18px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+  .modal-h .f{font-size:12px;color:var(--gris);margin-top:2px}
+  .modal-s{flex:1;overflow-y:auto;min-height:0;padding:18px;padding-bottom:104px}
+  .modal-in{max-width:1100px;margin:0 auto;display:grid;gap:14px;align-items:start}
+  @media(min-width:1000px){.modal-in.dos{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+  .modal-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .modal-p{position:absolute;left:0;right:0;bottom:0;padding:12px 20px;
+    padding-bottom:calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--linea);
+    display:flex;gap:9px;justify-content:flex-end;box-shadow:0 -4px 20px rgba(11,90,214,.07)}
+  .modal-p .btn{max-width:300px;flex:1}
+  .modal.chico .modal-s{padding-bottom:24px}
+  .modal.chico .modal-in{max-width:560px}
+  .x{width:36px;height:36px;border-radius:10px;border:1.5px solid var(--linea);background:#fff;cursor:pointer;
+    display:grid;place-items:center;flex:none;font-size:15px;color:var(--gris)}
+  .x:hover{border-color:var(--error);color:var(--error)}
+  .sec{background:#fff;border:1px solid var(--linea);border-radius:16px;padding:18px}
+  .sec-h{display:flex;align-items:center;gap:9px;margin-bottom:14px}
+  .sec-h h4{font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--azul);font-family:'Poppins'}
+  .sec-h .der{margin-left:auto;font-size:12px;color:var(--gris);font-family:'Poppins';font-weight:600}
 
-/* ---------- TOAST ---------- */
-#toasts{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:8px;z-index:300;max-width:calc(100vw - 40px)}
-.toast{background:var(--ink);color:#FFFDF8;padding:11px 16px;border-radius:var(--r-sm);font-size:13px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.24);animation:tin .22s ease}
-.toast.bad{background:var(--terra)}
-.toast.good{background:var(--moss)}
-@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  /* ===== FORMULARIOS ===== */
+  label{display:block;font-family:'Poppins';font-weight:600;font-size:12.5px;margin-bottom:6px}
+  label small{display:block;font-family:'Inter';font-weight:400;font-size:11px;color:var(--gris);margin-top:1px}
+  input,select,textarea{width:100%;font-size:14.5px;padding:11px 13px;border:1.5px solid var(--linea);
+    border-radius:11px;background:#fff;transition:border-color .15s,box-shadow .15s}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--azul);box-shadow:0 0 0 4px rgba(24,119,242,.13)}
+  textarea{resize:vertical;min-height:76px}
+  .fld{margin-bottom:13px}
+  .fld:last-child{margin-bottom:0}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px}
+  @media(max-width:520px){.g2,.g3{grid-template-columns:1fr}}
+  .opt-g{display:flex;gap:7px;flex-wrap:wrap}
+  .opt-g button{flex:1 1 auto;min-width:106px;padding:10px 8px;border:1.5px solid var(--linea);background:#fff;
+    border-radius:11px;cursor:pointer;font-family:'Poppins';font-weight:600;font-size:13px;color:var(--gris)}
+  .opt-g button:hover{border-color:var(--azul)}
+  .opt-g button.on{background:var(--azul);border-color:var(--azul);color:#fff}
+  .switch{display:flex;align-items:center;gap:10px;padding:11px 14px;border:1.5px solid var(--linea);
+    border-radius:11px;background:#fff;cursor:pointer;font-size:13.5px;font-family:'Poppins';font-weight:600}
+  .switch:hover{border-color:var(--azul)}
+  .switch input{width:auto;margin:0;accent-color:var(--azul);padding:0}
+  .switch:has(input:checked){border-color:var(--azul);background:var(--cielo)}
 
-/* ---------- DROPZONE ---------- */
-.drop{border:2px dashed var(--line);border-radius:var(--r);padding:44px 24px;text-align:center;background:var(--card);transition:.18s;cursor:pointer}
-.drop:hover,.drop.hot{border-color:var(--slate);background:var(--slate-soft)}
-.drop .big{font-family:'Fraunces',serif;font-style:italic;font-size:19px;margin-bottom:5px}
-.drop .sm{font-size:13px;color:var(--muted)}
-.map-row{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line-2);font-size:13px}
-.map-row:last-child{border-bottom:none}
-.map-row .arrow{color:var(--muted);font-size:12px}
+  .btn{font-family:'Poppins';font-weight:700;font-size:14.5px;border:none;border-radius:12px;
+    padding:13px 18px;cursor:pointer;transition:background .15s,transform .08s;display:inline-flex;
+    align-items:center;justify-content:center;gap:8px}
+  .btn:active{transform:translateY(1px)}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .btn svg{width:17px;height:17px;flex:none}
+  .btn-y{background:var(--amarillo);color:var(--azul-tinta);box-shadow:0 6px 16px rgba(255,212,0,.35)}
+  .btn-y:hover:not(:disabled){background:var(--amarillo-oscuro)}
+  .btn-b{background:var(--azul);color:#fff;box-shadow:0 6px 16px rgba(24,119,242,.3)}
+  .btn-b:hover:not(:disabled){background:var(--azul-oscuro)}
+  .btn-g{background:#fff;border:1.5px solid var(--linea);color:var(--gris)}
+  .btn-g:hover:not(:disabled){border-color:var(--azul);color:var(--azul)}
+  .btn-k{background:var(--ok);color:#fff}
+  .btn-r{background:var(--error);color:#fff}
+  .btn-sm{padding:8px 13px;font-size:12.5px;border-radius:9px}
+  .btn-full{width:100%}
 
-/* ---------- RECORDATORIO ---------- */
-.prom-card{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:13px 15px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);box-shadow:var(--sh)}
-.prom-hora{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:16px;text-align:center;line-height:1.1}
-.prom-hora .d{font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
-.prom-monto{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:15px;white-space:nowrap}
-.prom-card.vencida{border-color:#EFCFC5;background:var(--terra-soft)}
-.prom-card.hoy{border-color:#EBD9AE;background:var(--amber-soft)}
+  /* ===== TABLAS ===== */
+  .tw{overflow-x:auto;margin:0 -18px;padding:0 18px}
+  table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
+  th{font-family:'Poppins';font-weight:600;font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;
+    color:var(--gris);text-align:left;padding:9px 8px;border-bottom:1.5px solid var(--linea);white-space:nowrap}
+  td{padding:9px 8px;border-bottom:1px solid var(--linea);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  td.nw{white-space:nowrap}
+  .rank{font-family:'Poppins';font-weight:800;font-size:13px;color:var(--gris);width:26px}
+  .rank.p1{color:var(--amarillo-oscuro)}
 
-/* ---------- MOBILE ---------- */
-.mobile-only{display:none}
-@media(max-width:900px){ .g4{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:1fr} .g-2-1{grid-template-columns:1fr} }
-@media(max-width:720px){
-  .sidebar{display:none}
-  main{margin-left:0;max-width:100vw;padding:18px 15px 96px}
-  .mobile-only{display:block}
-  .page-title{font-size:24px}
-  .g2{grid-template-columns:1fr}
-  .g4{grid-template-columns:repeat(2,1fr)}
-  .stat .val{font-size:22px}
-  .cli{grid-template-columns:4px 1fr;padding-right:13px}
-  .cli-right{grid-column:2;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid var(--line-2)}
-  .prom-card{grid-template-columns:auto 1fr;row-gap:8px}
-  .prom-card .prom-monto{grid-column:2;text-align:right}
-  .row2{grid-template-columns:1fr}
-  #toasts{left:15px;right:15px;bottom:76px}
-  .tabbar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;z-index:80;padding-bottom:env(safe-area-inset-bottom)}
-  .tabbar button{flex:1;padding:9px 2px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:600;color:var(--muted);position:relative}
-  .tabbar button.on{color:var(--terra)}
-  .tabbar .ic{font-size:17px;line-height:1}
-  .tabbar .dot{position:absolute;top:6px;right:calc(50% - 16px);width:7px;height:7px;border-radius:50%;background:var(--terra)}
-}
-@media(min-width:721px){.tabbar{display:none}}
+  /* ===== LÍNEA DE TIEMPO ===== */
+  .linea{border-left:2px solid var(--linea);padding:0 0 14px 15px;position:relative}
+  .linea:last-child{padding-bottom:0}
+  .linea::before{content:"";position:absolute;left:-6px;top:4px;width:10px;height:10px;border-radius:50%;
+    background:var(--azul);border:2px solid #fff}
+  .linea.pro::before{background:var(--amarillo-oscuro)}
+  .linea-h{display:flex;gap:7px;align-items:center;flex-wrap:wrap;font-size:12px}
+  .linea-f{font-family:'Poppins';font-weight:700;font-size:12.5px}
+  .linea-c{font-size:13px;margin-top:4px}
+  .del-reporte{background:var(--cielo);border:1px solid #C7DFFB;border-radius:12px;padding:12px 14px;margin-bottom:14px}
+  .dr-t{font-family:'Poppins';font-weight:700;font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--azul);margin-bottom:6px}
+  .dr-l{font-size:12.5px;margin-top:3px}
+
+  /* ===== CARGA ===== */
+  .drop{border:2px dashed var(--azul);border-radius:16px;padding:42px 24px;text-align:center;
+    background:var(--cielo);transition:.18s;cursor:pointer}
+  .drop:hover,.drop.hot{background:#DFEEFF;box-shadow:var(--sombra-sm)}
+  .drop svg{width:40px;height:40px;color:var(--azul);margin-bottom:10px}
+  .drop .big{font-family:'Poppins';font-weight:700;font-size:16px;margin-bottom:4px}
+  .drop .sm{font-size:13px;color:var(--gris)}
+  .map-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--linea);font-size:13px}
+  .map-row:last-child{border-bottom:none}
+  .map-row .col{color:var(--gris);font-family:'Poppins';font-weight:600;font-size:12px}
+  .pasos{padding-left:18px;font-size:13px;color:var(--gris);display:flex;flex-direction:column;gap:9px}
+  .pasos b{color:var(--azul-tinta);font-weight:600}
+
+  /* ===== AVISOS ===== */
+  #avisos{position:fixed;top:14px;right:14px;z-index:400;display:flex;flex-direction:column;
+    gap:9px;width:min(330px,calc(100vw - 28px));pointer-events:none}
+  .aviso{display:flex;align-items:flex-start;gap:11px;background:#fff;border:1px solid var(--linea);
+    border-left:4px solid var(--amarillo);border-radius:13px;padding:12px 13px;box-shadow:var(--sombra);
+    transform:translateX(115%);opacity:0;transition:transform .32s cubic-bezier(.2,.8,.3,1),opacity .32s;
+    pointer-events:auto;background:#FFFDF0}
+  .aviso.on{transform:translateX(0);opacity:1}
+  .aviso-ic{width:30px;height:30px;border-radius:9px;flex:none;display:grid;place-items:center;
+    font-size:15px;background:#FFF4C2}
+  .aviso-c{flex:1;min-width:0}
+  .aviso-t{font-family:'Poppins';font-weight:600;font-size:13.5px;line-height:1.25}
+  .aviso-x{font-size:12.5px;color:var(--gris);margin-top:2px}
+  .aviso-cerrar{border:0;background:none;color:var(--gris);cursor:pointer;font-size:17px;
+    line-height:1;padding:2px 4px;flex:none;border-radius:6px}
+  .aviso-cerrar:hover{background:var(--fondo);color:var(--error)}
+  @media(max-width:520px){
+    #avisos{top:auto;bottom:14px;left:14px;right:14px;width:auto}
+    .aviso{transform:translateY(115%)}
+  }
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(90px);
+    background:var(--azul-tinta);color:#fff;padding:13px 22px;border-radius:26px;
+    font-family:'Poppins';font-weight:600;font-size:13.5px;z-index:300;opacity:0;max-width:calc(100vw - 32px);
+    transition:transform .28s cubic-bezier(.2,.8,.3,1),opacity .28s;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .toast.on{transform:translateX(-50%) translateY(0);opacity:1}
+  .toast.k{background:var(--ok)} .toast.m{background:var(--error)}
+  .sp{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.3);
+    border-top-color:#fff;animation:g .7s linear infinite;vertical-align:-2px;margin-right:6px}
+  @keyframes g{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
 
-<!-- ============ LOGIN ============ -->
+<!-- ================= ACCESO ================= -->
 <div id="login">
-  <div class="login-card">
-    <div class="login-mark"><span class="dot"></span><h1>Mora Pro</h1></div>
-    <p class="sub">Control diario de cobro de cartera en mora</p>
-    <div id="login-err" class="err" style="display:none"></div>
-    <div class="field">
-      <label for="l-user">Usuario</label>
-      <input id="l-user" class="inp" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="tu.usuario">
+  <div class="login-box">
+    <div class="brand">
+      <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M22 46h10V36h-10V25h-10v11H2v10h10v11h10V46z" fill="#1877F2"/>
+        <path d="M46 25h30a3 3 0 0 1 3 3v14c0 15-10 25-25 25V57c8 0 14-6 14-15v-7H46V25z" fill="#1877F2"/>
+        <rect x="46" y="35" width="10" height="42" rx="1" fill="#1877F2"/>
+      </svg>
+      <div><div class="name">más pisto</div><div class="tag">FÁCIL, RÁPIDOS Y CONFIABLES</div></div>
     </div>
-    <div class="field">
-      <label for="l-pin">PIN</label>
-      <input id="l-pin" class="inp" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••">
+    <div class="login-card">
+      <div class="login-hero">
+        <div class="eyebrow">Cobranza</div>
+        <h1>Control de mora</h1>
+      </div>
+      <div class="login-body">
+        <div id="login-msg" class="msg no" style="display:none"></div>
+        <div class="fld">
+          <label for="l-user">Usuario</label>
+          <input id="l-user" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="tu.usuario">
+        </div>
+        <div class="fld">
+          <label for="l-pin">PIN</label>
+          <input id="l-pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••">
+        </div>
+        <button class="btn btn-b btn-full" id="l-btn" onclick="entrar()">Entrar</button>
+        <button class="btn btn-g btn-full btn-sm" style="margin-top:9px" id="l-test" onclick="probarConexion()">Probar conexión con el servidor</button>
+        <p class="pie-nota">¿No podés entrar? Pedile a tu supervisor que revise la hoja <b>Usuarios</b>.</p>
+      </div>
     </div>
-    <button class="btn btn-primary" id="l-btn" onclick="entrar()">Entrar</button>
-    <p style="font-size:11.5px;color:var(--muted);margin-top:14px;text-align:center">
-      ¿No podés entrar? Pedile a tu supervisor que revise la hoja <b>Usuarios</b>.
-    </p>
   </div>
 </div>
 
-<!-- ============ APP ============ -->
+<!-- ================= APLICACIÓN ================= -->
 <div id="app">
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-name"><span class="dot"></span><span id="brand-emp">Mora Pro</span></div>
-      <div class="brand-meta" id="brand-fecha">—</div>
+<div class="shell">
+  <aside class="side" id="side">
+    <div class="side-top">
+      <div class="side-brand">
+        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M22 46h10V36h-10V25h-10v11H2v10h10v11h10V46z" fill="#1877F2"/>
+          <path d="M46 25h30a3 3 0 0 1 3 3v14c0 15-10 25-25 25V57c8 0 14-6 14-15v-7H46V25z" fill="#1877F2"/>
+          <rect x="46" y="35" width="10" height="42" rx="1" fill="#1877F2"/>
+        </svg>
+        <div><div class="name">más pisto</div><div class="tag">CONTROL DE MORA</div></div>
+      </div>
     </div>
     <nav class="nav" id="nav"></nav>
-    <div class="user-box">
-      <div class="avatar" id="u-ini">?</div>
-      <div style="min-width:0;flex:1">
-        <div class="n" id="u-nom">—</div>
-        <div class="r" id="u-rol">—</div>
+    <div class="side-pie">
+      <div class="yo">
+        <div class="yo-av" id="yo-av">?</div>
+        <div class="yo-t"><div class="yo-n" id="yo-n">—</div><div class="yo-r" id="yo-r">—</div></div>
+        <button class="x" style="width:30px;height:30px;border-radius:8px" title="Salir" onclick="salir()">⏻</button>
       </div>
-      <button class="x" title="Cerrar sesión" onclick="salir()">⏻</button>
     </div>
   </aside>
+  <div class="scrim" id="scrim" onclick="menu(false)"></div>
 
-  <main>
-    <!-- ===== DASHBOARD ===== -->
-    <section id="v-dashboard" class="view">
-      <div class="topbar">
-        <div>
-          <h1 class="page-title" id="dash-saludo">Panel</h1>
-          <p class="page-sub" id="dash-sub">—</p>
-        </div>
-        <button class="btn btn-ghost btn-sm" onclick="recargar()">Actualizar datos</button>
-      </div>
+  <div class="main">
+    <header class="top">
+      <button class="burger" onclick="menu()" aria-label="Menú">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <h2 id="top-titulo">Panel</h2>
+      <span class="top-fecha" id="top-fecha">—</span>
+      <button class="icon-btn" title="Actualizar datos" onclick="recargar()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+      </button>
+    </header>
 
-      <div class="grid g4" style="margin-bottom:14px">
-        <div class="stat acc-terra"><div class="lab">En mora</div><div class="val" id="k-mora">0</div><div class="hint" id="k-mora-h">clientes en el reporte</div></div>
-        <div class="stat acc-slate"><div class="lab">Gestionados hoy</div><div class="val" id="k-gest">0</div><div class="hint" id="k-gest-h">—</div></div>
-        <div class="stat acc-amber"><div class="lab">Sin tocar</div><div class="val" id="k-sin">0</div><div class="hint">nadie los ha contactado hoy</div></div>
-        <div class="stat acc-moss"><div class="lab">Promesas vigentes</div><div class="val" id="k-prom">0</div><div class="hint" id="k-prom-h">—</div></div>
-      </div>
+    <div class="cont" id="cont">
+      <div class="cont-in">
 
-      <div class="card" style="margin-bottom:14px">
-        <div class="card-title"><span>Termómetro de mora</span><span id="termo-total" class="mono" style="font-weight:700;color:var(--ink)"></span></div>
-        <div class="termo" id="termo"></div>
-        <div class="termo-legend" id="termo-legend"></div>
-      </div>
+        <!-- ===== PANEL ===== -->
+        <section id="v-dashboard" class="vista">
+          <p class="sub-t" id="dash-sub">—</p>
+          <div class="kpis" id="dash-kpis"></div>
 
-      <div class="grid g-2-1" style="margin-bottom:14px">
-        <div class="card">
-          <div class="card-title"><span>Gestiones por gestor</span><span id="rango-lab">Hoy</span></div>
-          <div class="filters" style="margin-bottom:10px">
-            <select class="inp" id="f-rango" onchange="renderDashboard()">
-              <option value="hoy">Hoy</option>
-              <option value="7">Últimos 7 días</option>
-              <option value="30">Últimos 30 días</option>
+          <div class="panel-card" style="margin-bottom:16px">
+            <div class="pc-head">
+              <div><h3>Termómetro de mora</h3><div class="pc-sub">Cuentas agrupadas por días de atraso</div></div>
+              <div class="der" id="termo-total"></div>
+            </div>
+            <div class="termo" id="termo"></div>
+            <div class="termo-leg" id="termo-leg"></div>
+          </div>
+
+          <div class="dash-row dash-2">
+            <div class="panel-card">
+              <div class="pc-head">
+                <div><h3>Gestiones por gestor</h3><div class="pc-sub" id="rango-sub">Hoy</div></div>
+              </div>
+              <div class="dash-seg" id="seg-rango" style="margin-bottom:16px">
+                <button class="on" data-r="hoy" onclick="segRango(this)">Hoy</button>
+                <button data-r="7" onclick="segRango(this)">7 días</button>
+                <button data-r="30" onclick="segRango(this)">30 días</button>
+              </div>
+              <div id="por-gestor"></div>
+            </div>
+            <div class="panel-card">
+              <h3>Resultados de contacto</h3>
+              <div class="pc-sub">Qué pasó en cada gestión</div>
+              <div id="por-resultado"></div>
+            </div>
+          </div>
+
+          <div class="dash-row dash-2b">
+            <div class="panel-card">
+              <h3>Mora por cartera</h3>
+              <div class="pc-sub">Cuentas del reporte de hoy</div>
+              <div id="por-cartera"></div>
+            </div>
+            <div class="panel-card">
+              <h3>Canales usados</h3>
+              <div class="pc-sub">Por dónde se contacta al cliente</div>
+              <div id="por-canal"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== CARTERA ===== -->
+        <section id="v-gestion" class="vista">
+          <p class="sub-t" id="gestion-sub">—</p>
+          <div class="chips-row" id="chips-est"></div>
+          <div class="filtros">
+            <input class="busca" id="f-txt" placeholder="Buscar cliente…" oninput="renderGestion()">
+            <select id="f-cart" onchange="renderGestion()"><option value="">Todas las carteras</option></select>
+            <select id="f-mod" onchange="renderGestion()"><option value="">Toda modalidad</option></select>
+            <select id="f-tramo" onchange="renderGestion()">
+              <option value="">Todo el atraso</option>
+              <option value="0">1 a 15 días</option>
+              <option value="1">16 a 30 días</option>
+              <option value="2">31 a 60 días</option>
+              <option value="3">61 a 90 días</option>
+              <option value="4">Más de 90 días</option>
             </select>
+            <select id="f-ord" onchange="renderGestion()">
+              <option value="prioridad">Prioridad</option>
+              <option value="atraso">Mayor atraso</option>
+              <option value="nombre">Nombre A–Z</option>
+              <option value="cartera">Cartera</option>
+            </select>
+            <button class="btn btn-y btn-sm" onclick="siguienteCliente()">Siguiente sin gestionar</button>
           </div>
-          <div id="por-gestor"></div>
-        </div>
-        <div class="card">
-          <div class="card-title">Resultados de contacto</div>
-          <div id="por-resultado"></div>
-        </div>
-      </div>
+          <div id="gestion-count" style="font-size:12.5px;color:var(--gris);margin-bottom:12px"></div>
+          <div id="cli-list"></div>
+        </section>
 
-      <div class="grid g2">
-        <div class="card">
-          <div class="card-title">Mora por cartera</div>
-          <div id="por-cartera"></div>
-        </div>
-        <div class="card">
-          <div class="card-title">Canales usados</div>
-          <div id="por-canal"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== GESTIÓN ===== -->
-    <section id="v-gestion" class="view">
-      <div class="topbar">
-        <div>
-          <h1 class="page-title">Cartera en mora</h1>
-          <p class="page-sub" id="gestion-sub">—</p>
-        </div>
-        <button class="btn btn-terra btn-sm" onclick="siguienteCliente()">Siguiente sin gestionar →</button>
-      </div>
-      <div class="filters">
-        <input class="inp search" id="f-txt" placeholder="Buscar cliente…" oninput="renderGestion()">
-        <select class="inp" id="f-cart" onchange="renderGestion()"><option value="">Todas las carteras</option></select>
-        <select class="inp" id="f-mod" onchange="renderGestion()"><option value="">Toda modalidad</option></select>
-        <select class="inp" id="f-est" onchange="renderGestion()">
-          <option value="">Todos</option>
-          <option value="sin">Sin gestionar hoy</option>
-          <option value="con">Gestionados hoy</option>
-          <option value="prom">Con promesa vigente</option>
-          <option value="nunca">Nunca gestionados</option>
-        </select>
-        <select class="inp" id="f-tramo" onchange="renderGestion()">
-          <option value="">Todo el atraso</option>
-          <option value="0">1 a 15 días</option>
-          <option value="1">16 a 30 días</option>
-          <option value="2">31 a 60 días</option>
-          <option value="3">61 a 90 días</option>
-          <option value="4">Más de 90 días</option>
-        </select>
-        <select class="inp" id="f-ord" onchange="renderGestion()">
-          <option value="prioridad">Prioridad</option>
-          <option value="atraso">Mayor atraso</option>
-          <option value="nombre">Nombre A–Z</option>
-          <option value="cartera">Cartera</option>
-        </select>
-      </div>
-      <div id="gestion-count" style="font-size:12px;color:var(--muted);margin-bottom:10px"></div>
-      <div class="cli-list" id="cli-list"></div>
-    </section>
-
-    <!-- ===== PROMESAS ===== -->
-    <section id="v-promesas" class="view">
-      <div class="topbar">
-        <div>
-          <h1 class="page-title">Promesas de pago</h1>
-          <p class="page-sub">Recordatorios con fecha, hora, monto y comentario</p>
-        </div>
-      </div>
-      <div class="grid g4" style="margin-bottom:18px">
-        <div class="stat acc-amber"><div class="lab">Para hoy</div><div class="val" id="p-hoy">0</div><div class="hint" id="p-hoy-m">L 0.00</div></div>
-        <div class="stat acc-terra"><div class="lab">Vencidas</div><div class="val" id="p-venc">0</div><div class="hint" id="p-venc-m">L 0.00</div></div>
-        <div class="stat acc-slate"><div class="lab">Próximas</div><div class="val" id="p-prox">0</div><div class="hint" id="p-prox-m">L 0.00</div></div>
-        <div class="stat acc-moss"><div class="lab">Cumplidas (60d)</div><div class="val" id="p-cump">0</div><div class="hint" id="p-cump-pct">—</div></div>
-      </div>
-      <div class="filters">
-        <select class="inp" id="fp-est" onchange="renderPromesas()">
-          <option value="activas">Pendientes y vencidas</option>
-          <option value="hoy">Solo hoy</option>
-          <option value="vencidas">Solo vencidas</option>
-          <option value="cerradas">Cerradas</option>
-          <option value="todas">Todas</option>
-        </select>
-        <select class="inp" id="fp-gestor" onchange="renderPromesas()"><option value="">Todos los gestores</option></select>
-      </div>
-      <div class="cli-list" id="prom-list"></div>
-    </section>
-
-    <!-- ===== BITÁCORA ===== -->
-    <section id="v-bitacora" class="view">
-      <div class="topbar">
-        <div>
-          <h1 class="page-title">Bitácora</h1>
-          <p class="page-sub">Todo lo que se ha hecho, quién lo hizo y cuándo</p>
-        </div>
-        <button class="btn btn-ghost btn-sm" onclick="exportarBitacora()">Descargar CSV</button>
-      </div>
-      <div class="filters">
-        <input class="inp search" id="fb-txt" placeholder="Buscar cliente o comentario…" oninput="renderBitacora()">
-        <select class="inp" id="fb-gestor" onchange="renderBitacora()"><option value="">Todos los gestores</option></select>
-        <select class="inp" id="fb-canal" onchange="renderBitacora()"><option value="">Todo canal</option></select>
-        <select class="inp" id="fb-res" onchange="renderBitacora()"><option value="">Todo resultado</option></select>
-        <input class="inp" id="fb-desde" type="date" onchange="renderBitacora()">
-        <input class="inp" id="fb-hasta" type="date" onchange="renderBitacora()">
-      </div>
-      <div class="card"><div class="tbl-wrap"><table class="tbl" id="bit-tbl"></table></div></div>
-    </section>
-
-    <!-- ===== EQUIPO ===== -->
-    <section id="v-equipo" class="view">
-      <div class="topbar">
-        <div>
-          <h1 class="page-title">Equipo</h1>
-          <p class="page-sub">Productividad y efectividad por gestor</p>
-        </div>
-        <select class="inp" id="fe-rango" onchange="renderEquipo()" style="width:auto">
-          <option value="hoy">Hoy</option>
-          <option value="7" selected>Últimos 7 días</option>
-          <option value="30">Últimos 30 días</option>
-        </select>
-      </div>
-      <div class="card"><div class="tbl-wrap"><table class="tbl" id="eq-tbl"></table></div></div>
-    </section>
-
-    <!-- ===== CARGAR REPORTE ===== -->
-    <section id="v-cargar" class="view">
-      <div class="topbar">
-        <div>
-          <h1 class="page-title">Cargar reporte del día</h1>
-          <p class="page-sub">Subí el Excel o CSV de mora. La bitácora y las promesas no se tocan.</p>
-        </div>
-      </div>
-      <div class="grid g-2-1">
-        <div>
-          <div class="drop" id="drop" onclick="document.getElementById('file').click()">
-            <div class="big">Soltá el archivo acá</div>
-            <div class="sm">o hacé clic para elegirlo · .xlsx, .xls o .csv</div>
+        <!-- ===== PROMESAS ===== -->
+        <section id="v-promesas" class="vista">
+          <p class="sub-t">Recordatorios con fecha, hora, monto y comentario</p>
+          <div class="kpis" id="prom-kpis"></div>
+          <div class="filtros">
+            <select id="fp-est" onchange="renderPromesas()">
+              <option value="activas">Pendientes y vencidas</option>
+              <option value="hoy">Solo hoy</option>
+              <option value="vencidas">Solo vencidas</option>
+              <option value="cerradas">Cerradas</option>
+              <option value="todas">Todas</option>
+            </select>
+            <select id="fp-gestor" onchange="renderPromesas()"><option value="">Todos los gestores</option></select>
           </div>
-          <input type="file" id="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="archivoElegido(this.files[0])">
-          <div id="carga-preview" style="margin-top:16px"></div>
-        </div>
-        <div class="card">
-          <div class="card-title">Cómo funciona</div>
-          <ol style="font-size:13px;color:var(--ink-2);padding-left:17px;display:flex;flex-direction:column;gap:9px">
-            <li>Leo el archivo y detecto las columnas solo. Si cambian de nombre o de orden, igual las encuentro.</li>
-            <li>Te muestro qué detecté y cuántos clientes entran o salen de mora antes de guardar nada.</li>
-            <li>Al confirmar, el reporte del día reemplaza al anterior. Las gestiones y promesas quedan intactas, unidas por nombre de cliente.</li>
-          </ol>
-          <div class="card-title" style="margin-top:20px">Últimas cargas</div>
-          <div id="ult-cargas" style="font-size:12.5px"></div>
-        </div>
-      </div>
-    </section>
+          <div id="prom-list"></div>
+        </section>
 
-    <!-- ===== USUARIOS ===== -->
-    <section id="v-usuarios" class="view">
-      <div class="topbar">
-        <div>
-          <h1 class="page-title">Usuarios</h1>
-          <p class="page-sub">Gestores, supervisores y gerentes</p>
-        </div>
-        <button class="btn btn-terra btn-sm" onclick="abrirUsuario(null)">Agregar usuario</button>
-      </div>
-      <div class="card"><div class="tbl-wrap"><table class="tbl" id="usr-tbl"></table></div></div>
-    </section>
-  </main>
+        <!-- ===== BITÁCORA ===== -->
+        <section id="v-bitacora" class="vista">
+          <p class="sub-t">Todo lo que se ha hecho, quién lo hizo y cuándo</p>
+          <div class="filtros">
+            <input class="busca" id="fb-txt" placeholder="Buscar cliente o comentario…" oninput="renderBitacora()">
+            <select id="fb-gestor" onchange="renderBitacora()"><option value="">Todos los gestores</option></select>
+            <select id="fb-canal" onchange="renderBitacora()"><option value="">Todo canal</option></select>
+            <select id="fb-res" onchange="renderBitacora()"><option value="">Todo resultado</option></select>
+            <input id="fb-desde" type="date" onchange="renderBitacora()">
+            <input id="fb-hasta" type="date" onchange="renderBitacora()">
+            <button class="btn btn-g btn-sm" onclick="exportarBitacora()">Descargar CSV</button>
+          </div>
+          <div class="panel-card"><div class="tw"><table id="bit-tbl"></table></div></div>
+        </section>
 
-  <nav class="tabbar" id="tabbar"></nav>
-</div>
+        <!-- ===== EQUIPO ===== -->
+        <section id="v-equipo" class="vista">
+          <p class="sub-t">Productividad y efectividad por gestor</p>
+          <div class="filtros">
+            <div class="dash-seg" id="seg-eq">
+              <button data-r="hoy" onclick="segEquipo(this)">Hoy</button>
+              <button class="on" data-r="7" onclick="segEquipo(this)">7 días</button>
+              <button data-r="30" onclick="segEquipo(this)">30 días</button>
+            </div>
+          </div>
+          <div class="panel-card"><div class="tw"><table id="eq-tbl"></table></div></div>
+        </section>
 
-<!-- ============ MODAL CLIENTE ============ -->
-<div class="overlay" id="ov-cliente" onclick="if(event.target===this)cerrarCliente()">
-  <div class="modal">
-    <div class="modal-head">
-      <div style="min-width:0">
-        <h3 id="mc-nombre">—</h3>
-        <div class="sub" id="mc-sub">—</div>
-      </div>
-      <div style="display:flex;align-items:center;gap:8px">
-        <span class="timer" id="mc-timer">0:00</span>
-        <button class="x" onclick="cerrarCliente()">✕</button>
+        <!-- ===== CARGAR ===== -->
+        <section id="v-cargar" class="vista">
+          <p class="sub-t">Subí el Excel o CSV de mora. La bitácora y las promesas no se tocan.</p>
+          <div class="dash-row dash-2">
+            <div>
+              <div class="drop" id="drop" onclick="document.getElementById('file').click()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <div class="big">Soltá el archivo acá</div>
+                <div class="sm">o hacé clic para elegirlo · .xlsx, .xls o .csv</div>
+              </div>
+              <input type="file" id="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="archivoElegido(this.files[0])">
+              <div id="carga-preview" style="margin-top:16px"></div>
+            </div>
+            <div class="panel-card">
+              <h3>Cómo funciona</h3>
+              <div class="pc-sub">Tres pasos, sin sorpresas</div>
+              <ol class="pasos">
+                <li>Leo el archivo y <b>detecto las columnas solo</b>. Si cambian de nombre o de orden, igual las encuentro.</li>
+                <li>Te muestro qué detecté y <b>cuántos clientes entran o salen</b> de mora antes de guardar nada.</li>
+                <li>Al confirmar, el reporte del día reemplaza al anterior. Las <b>gestiones y promesas quedan intactas</b>, unidas por nombre de cliente.</li>
+              </ol>
+              <div class="sec-h" style="margin-top:22px;margin-bottom:10px"><h4>Últimas cargas</h4></div>
+              <div id="ult-cargas" style="font-size:12.5px"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== USUARIOS ===== -->
+        <section id="v-usuarios" class="vista">
+          <p class="sub-t">Gestores, supervisores y gerentes</p>
+          <div class="filtros"><button class="btn btn-b btn-sm" onclick="abrirUsuario(null)">Agregar usuario</button></div>
+          <div class="panel-card"><div class="tw"><table id="usr-tbl"></table></div></div>
+        </section>
+
       </div>
     </div>
-    <div class="modal-body">
-      <div class="modal-sec">
-        <div class="row2">
-          <div>
-            <label style="font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px">Teléfono</label>
-            <input class="inp" id="mc-tel" inputmode="tel" placeholder="9999-9999">
+  </div>
+</div>
+</div>
+
+<!-- ================= FICHA DE CLIENTE ================= -->
+<div class="modal" id="ov-cliente">
+  <div class="modal-b">
+    <div class="modal-h">
+      <button class="x" onclick="cerrarCliente()">✕</button>
+      <div class="mh-t"><h3 id="mc-nombre">—</h3><div class="f" id="mc-sub">—</div></div>
+      <span class="tag b" id="mc-timer">0:00</span>
+    </div>
+    <div class="modal-s">
+      <div class="modal-in dos">
+        <div class="modal-col">
+          <div class="sec">
+            <div class="sec-h"><h4>Contacto</h4></div>
+            <div class="fld"><label>Teléfono</label><input id="mc-tel" inputmode="tel" placeholder="9999-9999"></div>
+            <div class="g2">
+              <button class="btn btn-g" onclick="llamar()">Llamar</button>
+              <button class="btn btn-g" onclick="whatsapp()">WhatsApp</button>
+            </div>
           </div>
-          <div style="display:flex;align-items:flex-end;gap:7px">
-            <button class="btn btn-ghost btn-sm" style="flex:1" onclick="llamar()">Llamar</button>
-            <button class="btn btn-ghost btn-sm" style="flex:1" onclick="whatsapp()">WhatsApp</button>
+          <div class="sec">
+            <div class="sec-h"><h4>Registrar gestión</h4></div>
+            <div class="fld"><label>Canal</label><div class="opt-g" id="mc-canales"></div></div>
+            <div class="fld"><label>Resultado</label><div class="opt-g" id="mc-resultados"></div></div>
+            <div class="fld"><label>Comentario</label><textarea id="mc-com" placeholder="¿Qué pasó en este contacto?"></textarea></div>
+            <label class="switch" style="margin-top:4px">
+              <input type="checkbox" id="mc-usar-prom" onchange="togglePromesa()">
+              <span>Agendar promesa de pago</span>
+            </label>
+            <div id="mc-prom-box" style="display:none;margin-top:13px">
+              <div class="g2">
+                <div class="fld"><label>Fecha</label><input id="mc-pf" type="date"></div>
+                <div class="fld"><label>Hora</label><input id="mc-ph" type="time" value="10:00"></div>
+              </div>
+              <div class="fld"><label>Monto prometido <small>en Lempiras</small></label><input id="mc-pm" inputmode="decimal" placeholder="0.00"></div>
+              <div class="fld"><label>Comentario de la promesa</label><input id="mc-pc" placeholder="Dónde y cómo va a pagar"></div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-col">
+          <div class="sec">
+            <div class="sec-h"><h4>Historial del cliente</h4><span class="der" id="mc-hist-n"></span></div>
+            <div id="mc-hist"></div>
           </div>
         </div>
       </div>
+    </div>
+    <div class="modal-p">
+      <button class="btn btn-g" onclick="cerrarCliente()" style="max-width:140px">Cancelar</button>
+      <button class="btn btn-b" id="mc-guardar" onclick="guardarGestion()">Guardar gestión</button>
+    </div>
+  </div>
+</div>
 
-      <div class="modal-sec">
-        <h4>Canal</h4>
-        <div class="opt-grid" id="mc-canales"></div>
-      </div>
-      <div class="modal-sec">
-        <h4>Resultado</h4>
-        <div class="opt-grid" id="mc-resultados"></div>
-      </div>
-      <div class="modal-sec">
-        <h4>Comentario</h4>
-        <textarea class="inp" id="mc-com" placeholder="¿Qué pasó en este contacto?"></textarea>
-      </div>
-
-      <div class="modal-sec">
-        <h4 style="display:flex;align-items:center;justify-content:space-between">
-          <span>Promesa de pago</span>
-          <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;text-transform:none;letter-spacing:0;cursor:pointer">
-            <input type="checkbox" id="mc-usar-prom" onchange="togglePromesa()"> Agendar
-          </label>
-        </h4>
-        <div id="mc-prom-box" style="display:none">
-          <div class="row2" style="margin-bottom:10px">
-            <div><label style="font-size:11px;color:var(--muted);font-weight:600;display:block;margin-bottom:5px">Fecha</label><input class="inp" id="mc-pf" type="date"></div>
-            <div><label style="font-size:11px;color:var(--muted);font-weight:600;display:block;margin-bottom:5px">Hora</label><input class="inp" id="mc-ph" type="time" value="10:00"></div>
-          </div>
-          <label style="font-size:11px;color:var(--muted);font-weight:600;display:block;margin-bottom:5px">Monto prometido (L)</label>
-          <input class="inp" id="mc-pm" inputmode="decimal" placeholder="0.00" style="margin-bottom:10px">
-          <label style="font-size:11px;color:var(--muted);font-weight:600;display:block;margin-bottom:5px">Comentario de la promesa</label>
-          <input class="inp" id="mc-pc" placeholder="Dónde y cómo va a pagar">
-        </div>
-      </div>
-
-      <button class="btn btn-terra" style="width:100%" id="mc-guardar" onclick="guardarGestion()">Guardar gestión</button>
-
-      <div class="modal-sec" style="margin-top:24px">
-        <h4>Historial del cliente</h4>
-        <div id="mc-hist"></div>
+<!-- ================= RECORDATORIO ================= -->
+<div class="modal chico" id="ov-recordar">
+  <div class="modal-b">
+    <div class="modal-h">
+      <button class="x" onclick="cerrarModal('ov-recordar')">✕</button>
+      <div class="mh-t"><h3>Promesas que atender</h3><div class="f" id="mr-sub">—</div></div>
+    </div>
+    <div class="modal-s">
+      <div class="modal-in">
+        <div id="mr-list"></div>
+        <button class="btn btn-g btn-full" onclick="cerrarModal('ov-recordar');ir('promesas')">Ver todas las promesas</button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- ============ MODAL RECORDATORIO ============ -->
-<div class="overlay" id="ov-recordar" onclick="if(event.target===this)cerrar('ov-recordar')">
-  <div class="modal" style="max-width:520px">
-    <div class="modal-head">
-      <div><h3>Promesas que atender</h3><div class="sub" id="mr-sub">—</div></div>
-      <button class="x" onclick="cerrar('ov-recordar')">✕</button>
+<!-- ================= USUARIO ================= -->
+<div class="modal chico" id="ov-usuario">
+  <div class="modal-b">
+    <div class="modal-h">
+      <button class="x" onclick="cerrarModal('ov-usuario')">✕</button>
+      <div class="mh-t"><h3 id="mu-titulo">Usuario</h3><div class="f">Los gestores solo ven las carteras que les asignés</div></div>
     </div>
-    <div class="modal-body">
-      <div class="cli-list" id="mr-list"></div>
-      <button class="btn btn-ghost" style="width:100%;margin-top:16px" onclick="cerrar('ov-recordar');ir('promesas')">Ver todas las promesas</button>
-    </div>
-  </div>
-</div>
-
-<!-- ============ MODAL USUARIO ============ -->
-<div class="overlay" id="ov-usuario" onclick="if(event.target===this)cerrar('ov-usuario')">
-  <div class="modal" style="max-width:460px">
-    <div class="modal-head">
-      <div><h3 id="mu-titulo">Usuario</h3><div class="sub">Los gestores solo ven las carteras que les asignés</div></div>
-      <button class="x" onclick="cerrar('ov-usuario')">✕</button>
-    </div>
-    <div class="modal-body">
-      <div class="field"><label>Usuario</label><input class="inp" id="mu-user" autocapitalize="none" spellcheck="false"></div>
-      <div class="field"><label>Nombre completo</label><input class="inp" id="mu-nom"></div>
-      <div class="field"><label>PIN</label><input class="inp" id="mu-pin" inputmode="numeric" placeholder="Dejalo vacío para no cambiarlo"></div>
-      <div class="field"><label>Rol</label>
-        <select class="inp" id="mu-rol"><option value="gestor">Gestor</option><option value="supervisor">Supervisor</option><option value="gerente">Gerente</option></select>
+    <div class="modal-s">
+      <div class="modal-in">
+        <div class="sec">
+          <div class="fld"><label>Usuario</label><input id="mu-user" autocapitalize="none" spellcheck="false"></div>
+          <div class="fld"><label>Nombre completo</label><input id="mu-nom"></div>
+          <div class="fld"><label>PIN</label><input id="mu-pin" inputmode="numeric"></div>
+          <div class="fld"><label>Rol</label>
+            <select id="mu-rol"><option value="gestor">Gestor</option><option value="supervisor">Supervisor</option><option value="gerente">Gerente</option></select>
+          </div>
+          <div class="fld"><label>Carteras <small>separadas por coma</small></label><input id="mu-cart" placeholder="Gestión Telefónica 1, Zona 1"></div>
+          <div class="fld"><label>Estado</label><select id="mu-act"><option value="SI">Activo</option><option value="NO">Inactivo</option></select></div>
+          <button class="btn btn-b btn-full" onclick="guardarUsuario()">Guardar usuario</button>
+          <button class="btn btn-g btn-full" style="margin-top:9px" id="mu-del" onclick="eliminarUsuario()">Eliminar usuario</button>
+        </div>
       </div>
-      <div class="field"><label>Carteras (separadas por coma)</label><input class="inp" id="mu-cart" placeholder="Zona 1, Gestión Telefónica 1"></div>
-      <div class="field"><label>Estado</label><select class="inp" id="mu-act"><option value="SI">Activo</option><option value="NO">Inactivo</option></select></div>
-      <button class="btn btn-terra" style="width:100%" onclick="guardarUsuario()">Guardar usuario</button>
-      <button class="btn btn-ghost" style="width:100%;margin-top:8px" id="mu-del" onclick="eliminarUsuario()">Eliminar usuario</button>
     </div>
   </div>
 </div>
 
-<div id="toasts"></div>
+<div id="avisos"></div>
+<div class="toast" id="toast"></div>
 
 <script>
 /* =====================================================================
-   MORA PRO — Frontend
+   CONTROL DE MORA · MÁS PISTO
    Pegá abajo la URL del despliegue de Apps Script (termina en /exec)
    ===================================================================== */
 const API_URL = 'https://script.google.com/macros/s/AKfycbxduGGy41kNhCQT5Mc-WHTkANWNRJghGmtS57GiTxTzyTDrOxgxWIl5YiBIUSiRU4VP/exec';
 
+const ICO = {
+  panel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
+  cartera:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>',
+  promesas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+  bitacora:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"/></svg>',
+  equipo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  cargar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
+  usuarios:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><circle cx="18" cy="9" r="2.5"/></svg>',
+  alerta:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+  telefono:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+  reloj:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+  billete:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><line x1="6" y1="12" x2="6.01" y2="12"/><line x1="18" y1="12" x2="18.01" y2="12"/></svg>',
+  vacio:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="13" y2="14"/></svg>'
+};
+
 const TRAMOS = [
-  { min:0,  max:15,   label:'1–15 días',  corto:'1–15',  color:'#6E8F63' },
-  { min:16, max:30,   label:'16–30 días', corto:'16–30', color:'#C08A2E' },
-  { min:31, max:60,   label:'31–60 días', corto:'31–60', color:'#C4703A' },
-  { min:61, max:90,   label:'61–90 días', corto:'61–90', color:'#C4553A' },
-  { min:91, max:9e9,  label:'Más de 90',  corto:'90+',   color:'#8E3324' }
+  { min:0,  max:15,  label:'1 a 15 días',  corto:'1–15',  color:'var(--m0)' },
+  { min:16, max:30,  label:'16 a 30 días', corto:'16–30', color:'var(--m1)' },
+  { min:31, max:60,  label:'31 a 60 días', corto:'31–60', color:'var(--m2)' },
+  { min:61, max:90,  label:'61 a 90 días', corto:'61–90', color:'var(--m3)' },
+  { min:91, max:9e9, label:'Más de 90',    corto:'90+',   color:'var(--m4)' }
 ];
 
 const ROLES = {
@@ -597,23 +718,25 @@ const ROLES = {
 };
 
 const VISTAS = {
-  dashboard:{ nom:'Panel',    ic:'◧' },
-  gestion:  { nom:'Cartera',  ic:'☰' },
-  promesas: { nom:'Promesas', ic:'◷' },
-  bitacora: { nom:'Bitácora', ic:'✎' },
-  equipo:   { nom:'Equipo',   ic:'⚑' },
-  cargar:   { nom:'Cargar',   ic:'↑' },
-  usuarios: { nom:'Usuarios', ic:'⚙' }
+  dashboard:{ nom:'Panel',    ico:'panel'    },
+  gestion:  { nom:'Cartera',  ico:'cartera'  },
+  promesas: { nom:'Promesas', ico:'promesas' },
+  bitacora: { nom:'Bitácora', ico:'bitacora' },
+  equipo:   { nom:'Equipo',   ico:'equipo'   },
+  cargar:   { nom:'Cargar',   ico:'cargar'   },
+  usuarios: { nom:'Usuarios', ico:'usuarios' }
 };
+
+const ADMIN = ['cargar','usuarios'];
 
 let USER = null;
 let D = { snapshot:[], gestiones:[], promesas:[], clientes:[], historial:[], config:{}, usuarios:[] };
-let CLIENTES = [];          // snapshot enriquecido
+let CLIENTES = [];
 let VISTA = 'dashboard';
-let MC = null;              // cliente abierto en el modal
-let TIMER = null, T0 = 0;
-let CARGA = null;           // reporte parseado pendiente de confirmar
-let AVISADAS = {};          // promesas ya avisadas en esta sesión
+let MC = null, TIMER = null, T0 = 0;
+let CARGA = null;
+let AVISADAS = {};
+let RANGO_DASH = 'hoy', RANGO_EQ = '7', FILTRO_EST = '';
 
 /* ---------------- utilidades ---------------- */
 const $ = id => document.getElementById(id);
@@ -659,14 +782,29 @@ function fechaCorta(f){
   if(isNaN(d)) return f;
   return d.toLocaleDateString('es-HN',{day:'2-digit',month:'short'});
 }
-function toast(msg, tipo){
-  const el = document.createElement('div');
-  el.className = 'toast' + (tipo ? ' '+tipo : '');
-  el.textContent = msg;
-  $('toasts').appendChild(el);
-  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(),300); }, 3600);
+function toast(m,t){
+  const e = $('toast');
+  e.textContent = m;
+  e.className = 'toast on' + (t ? ' ' + t : '');
+  clearTimeout(e._t);
+  e._t = setTimeout(()=> e.className = 'toast', 3000);
 }
-function cerrar(id){ $(id).classList.remove('on'); }
+function aviso(titulo, detalle){
+  const el = document.createElement('div');
+  el.className = 'aviso';
+  el.innerHTML = '<div class="aviso-ic">⏰</div><div class="aviso-c">' +
+    '<div class="aviso-t">' + esc(titulo) + '</div>' +
+    '<div class="aviso-x">' + esc(detalle) + '</div></div>' +
+    '<button class="aviso-cerrar">✕</button>';
+  el.querySelector('.aviso-cerrar').onclick = () => { el.classList.remove('on'); setTimeout(()=>el.remove(),350); };
+  $('avisos').appendChild(el);
+  requestAnimationFrame(()=> el.classList.add('on'));
+  setTimeout(()=>{ el.classList.remove('on'); setTimeout(()=>el.remove(),350); }, 12000);
+}
+function cerrarModal(id){ $(id).classList.remove('on'); }
+function vacio(titulo, texto){
+  return '<div class="vacio">' + ICO.vacio + '<div class="vt">' + esc(titulo) + '</div><p>' + esc(texto) + '</p></div>';
+}
 
 /* ---------------- API ---------------- */
 async function api(accion, payload){
@@ -683,23 +821,49 @@ async function api(accion, payload){
     try { return JSON.parse(txt); }
     catch(e){ return { ok:false, error:'El servidor respondió algo inesperado. Revisá el despliegue de Apps Script.' }; }
   }catch(err){
-    return { ok:false, error:'No hay conexión con el servidor. Revisá tu internet.' };
+    return { ok:false, error:'El servidor rechazó la conexión. En Apps Script la implementación debe tener "Ejecutar como: Yo" y "Quién tiene acceso: Cualquier usuario".' };
   }
 }
 
-/* ---------------- sesión ---------------- */
+/* ---------------- acceso ---------------- */
+function mostrarMsg(clase, html){
+  const e = $('login-msg');
+  e.className = 'msg ' + clase;
+  e.innerHTML = html;
+  e.style.display = 'block';
+}
+
 async function entrar(){
   const u = $('l-user').value.trim(), p = $('l-pin').value.trim();
-  const err = $('l-err') || $('login-err');
-  err.style.display = 'none';
-  if(!u || !p){ err.textContent = 'Escribí tu usuario y tu PIN.'; err.style.display='block'; return; }
-  $('l-btn').disabled = true; $('l-btn').textContent = 'Entrando…';
+  $('login-msg').style.display = 'none';
+  if(!u || !p){ mostrarMsg('no','Escribí tu usuario y tu PIN.'); return; }
+  const b = $('l-btn');
+  b.disabled = true; b.innerHTML = '<span class="sp"></span>Entrando…';
   const r = await api('login', { usuario:u, pin:p });
-  $('l-btn').disabled = false; $('l-btn').textContent = 'Entrar';
-  if(!r.ok){ err.textContent = r.error; err.style.display='block'; return; }
+  b.disabled = false; b.textContent = 'Entrar';
+  if(!r.ok){ mostrarMsg('no', esc(r.error)); return; }
   USER = r.usuario;
   try{ localStorage.setItem('mora_sesion', JSON.stringify(USER)); }catch(e){}
   await iniciar();
+}
+
+async function probarConexion(){
+  $('login-msg').style.display = 'none';
+  if(!API_URL || API_URL.indexOf('PEGA_AQUI') === 0){
+    mostrarMsg('no','Falta pegar la URL de Apps Script en la línea <b>const API_URL</b> de este archivo.');
+    return;
+  }
+  const b = $('l-test');
+  b.disabled = true; b.textContent = 'Probando…';
+  const r = await api('ping');
+  b.disabled = false; b.textContent = 'Probar conexión con el servidor';
+  if(r.ok){ mostrarMsg('ok','Conexión correcta. El servidor respondió a las ' + esc(r.hora) + '.'); return; }
+  mostrarMsg('no',
+    'No pude hablar con el servidor.<br><br>' +
+    '<b>1.</b> Abrí <a href="' + esc(API_URL) + '" target="_blank" rel="noopener">esta URL en una pestaña nueva</a>. ' +
+    'Si no ves <b>{"ok":true}</b>, el despliegue no está publicado.<br>' +
+    '<b>2.</b> En Apps Script: Implementar → Administrar implementaciones → editar → ' +
+    '<b>Ejecutar como: Yo</b> y <b>Quién tiene acceso: Cualquier usuario</b>.');
 }
 
 function salir(){
@@ -710,53 +874,62 @@ function salir(){
 async function iniciar(){
   $('login').style.display = 'none';
   $('app').style.display = 'block';
-  $('u-ini').textContent = iniciales(USER.nombre);
-  $('u-nom').textContent = USER.nombre;
-  $('u-rol').textContent = (ROLES[USER.rol] ? ROLES[USER.rol].label : USER.rol) + (USER.cartera ? ' · ' + USER.cartera : '');
+  $('yo-av').textContent = iniciales(USER.nombre);
+  $('yo-n').textContent = USER.nombre;
+  $('yo-r').textContent = (ROLES[USER.rol] ? ROLES[USER.rol].label : USER.rol) + (USER.cartera ? ' · ' + USER.cartera : '');
+  if(window.innerWidth <= 820) $('side').classList.add('cerrada');
   construirMenu();
   await recargar(true);
   setInterval(vigilarPromesas, 60000);
 }
 
+/* ---------------- navegación ---------------- */
+function menu(forzar){
+  const s = $('side'), sc = $('scrim');
+  const abrir = forzar === undefined ? s.classList.contains('cerrada') : forzar;
+  s.classList.toggle('cerrada', !abrir);
+  if(window.innerWidth <= 820) sc.classList.toggle('on', abrir);
+  else sc.classList.remove('on');
+}
+
 function construirMenu(){
   const rol = ROLES[USER.rol];
   if(!rol){
-    $('nav').innerHTML = '<div class="err" style="margin:10px">El rol <b>'+esc(USER.rol)+'</b> no existe. Corregilo en la hoja <b>Usuarios</b>: usá gerente, supervisor o gestor.</div>';
+    $('nav').innerHTML = '<div class="msg no" style="margin:10px">El rol <b>' + esc(USER.rol) +
+      '</b> no existe. Corregilo en la hoja <b>Usuarios</b>: usá gerente, supervisor o gestor.</div>';
     return;
   }
-  $('nav').innerHTML = rol.vistas.map(v =>
-    '<button class="nav-item" data-v="'+v+'" onclick="ir(\''+v+'\')">'+
-      '<span style="width:16px;text-align:center">'+VISTAS[v].ic+'</span>'+
-      '<span>'+VISTAS[v].nom+'</span>'+
-      '<span class="badge" id="bdg-'+v+'" style="display:none"></span>'+
-    '</button>').join('');
-  $('tabbar').innerHTML = rol.vistas.slice(0,5).map(v =>
-    '<button data-v="'+v+'" onclick="ir(\''+v+'\')">'+
-      '<span class="ic">'+VISTAS[v].ic+'</span><span>'+VISTAS[v].nom+'</span>'+
-      '<span class="dot" id="dot-'+v+'" style="display:none"></span>'+
-    '</button>').join('');
+  let h = '';
+  rol.vistas.forEach(v => {
+    if(v === ADMIN[0]) h += '<div class="nav-sep">Administración</div>';
+    h += '<button class="nav-i" data-v="' + v + '" onclick="ir(\'' + v + '\')">' + ICO[VISTAS[v].ico] +
+         '<span>' + VISTAS[v].nom + '</span>' +
+         '<span class="cnt" id="cnt-' + v + '" style="display:none"></span></button>';
+  });
+  $('nav').innerHTML = h;
   ir(rol.vistas[0]);
 }
 
 function ir(v){
   VISTA = v;
-  document.querySelectorAll('.view').forEach(s => s.classList.remove('on'));
-  const el = $('v-'+v); if(el) el.classList.add('on');
-  document.querySelectorAll('.nav-item, .tabbar button').forEach(b =>
-    b.classList.toggle('on', b.dataset.v === v));
-  window.scrollTo(0,0);
-  if(v==='dashboard') renderDashboard();
-  if(v==='gestion')   renderGestion();
-  if(v==='promesas')  renderPromesas();
-  if(v==='bitacora')  renderBitacora();
-  if(v==='equipo')    renderEquipo();
-  if(v==='cargar')    renderCargas();
-  if(v==='usuarios')  renderUsuarios();
+  document.querySelectorAll('.vista').forEach(s => s.classList.remove('on'));
+  const el = $('v-' + v); if(el) el.classList.add('on');
+  document.querySelectorAll('.nav-i').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  $('top-titulo').textContent = VISTAS[v] ? VISTAS[v].nom : v;
+  $('cont').scrollTop = 0;
+  if(window.innerWidth <= 820) menu(false);
+  if(v === 'dashboard') renderDashboard();
+  if(v === 'gestion')   renderGestion();
+  if(v === 'promesas')  renderPromesas();
+  if(v === 'bitacora')  renderBitacora();
+  if(v === 'equipo')    renderEquipo();
+  if(v === 'cargar')    renderCargas();
+  if(v === 'usuarios')  renderUsuarios();
 }
 
 async function recargar(primeraVez){
   const r = await api('datos', { usuario: USER.usuario });
-  if(!r.ok){ toast(r.error, 'bad'); if(r.error && r.error.indexOf('Sesion')===0) salir(); return; }
+  if(!r.ok){ toast(r.error, 'm'); if(r.error && r.error.indexOf('Sesion') === 0) salir(); return; }
   D = {
     snapshot: r.snapshot||[], gestiones: r.gestiones||[], promesas: r.promesas||[],
     clientes: r.clientes||[], historial: r.historial||[], config: r.config||{},
@@ -764,61 +937,47 @@ async function recargar(primeraVez){
   };
   D.fecha_reporte = r.fecha_reporte || '';
   enriquecer();
-  $('brand-emp').textContent = D.config.empresa || 'Mora Pro';
-  $('brand-fecha').textContent = D.fecha_reporte ? 'Reporte ' + fechaCorta(D.fecha_reporte) : 'Sin reporte';
+  $('top-fecha').textContent = D.fecha_reporte ? 'Reporte del ' + fechaCorta(D.fecha_reporte) : 'Sin reporte cargado';
   llenarFiltros();
   ir(VISTA);
   actualizarBadges();
   if(primeraVez) setTimeout(vigilarPromesas, 700);
-  if(!primeraVez) toast('Datos actualizados', 'good');
+  else toast('Datos actualizados', 'k');
 }
 
 /* ---------------- enriquecimiento ---------------- */
 function enriquecer(){
   const hoy = hoyStr();
   const porCliente = {};
-  D.gestiones.forEach(g => {
-    (porCliente[g.cliente_id] = porCliente[g.cliente_id] || []).push(g);
-  });
+  D.gestiones.forEach(g => (porCliente[g.cliente_id] = porCliente[g.cliente_id] || []).push(g));
   Object.keys(porCliente).forEach(k =>
     porCliente[k].sort((a,b)=> (b.fecha+b.hora).localeCompare(a.fecha+a.hora)));
 
   const promPorCliente = {};
   D.promesas.forEach(p => (promPorCliente[p.cliente_id] = promPorCliente[p.cliente_id] || []).push(p));
 
-  const telPorCliente = {};
-  D.clientes.forEach(c => { telPorCliente[c.cliente_id] = c; });
+  const reg = {};
+  D.clientes.forEach(c => { reg[c.cliente_id] = c; });
 
   CLIENTES = D.snapshot.map(s => {
     const gs = porCliente[s.cliente_id] || [];
-    const ps = (promPorCliente[s.cliente_id] || []).filter(p => (p.estado||'').toLowerCase()==='pendiente');
-    const reg = telPorCliente[s.cliente_id] || {};
+    const ps = (promPorCliente[s.cliente_id] || []).filter(p => (p.estado||'').toLowerCase() === 'pendiente');
+    const r = reg[s.cliente_id] || {};
     const hoyGs = gs.filter(g => g.fecha === hoy);
-    const promVigente = ps.find(p => p.fecha_promesa >= hoy) || null;
-    const promVencida = ps.find(p => p.fecha_promesa < hoy) || null;
     const atraso = num(s.atraso_dias);
     return {
-      id: s.cliente_id,
-      nombre: s.cliente,
-      modalidad: s.modalidad,
-      fecha_cuota: s.fecha_cuota,
-      atraso: atraso,
-      tramo: tramoDe(atraso),
-      cartera: s.cartera || 'Sin cartera',
-      cartera_anterior: s.cartera_anterior,
+      id: s.cliente_id, nombre: s.cliente, modalidad: s.modalidad,
+      fecha_cuota: s.fecha_cuota, atraso: atraso, tramo: tramoDe(atraso),
+      cartera: s.cartera || 'Sin cartera', cartera_anterior: s.cartera_anterior,
       monto: num(s.monto),
-      comentario_reporte: s.comentarios_reporte,
-      promesa_reporte: s.promesa_reporte,
+      comentario_reporte: s.comentarios_reporte, promesa_reporte: s.promesa_reporte,
       contactado_reporte: s.contactado_reporte,
-      telefono: reg.telefono || '',
-      apariciones: num(reg.apariciones),
-      gestiones: gs,
-      gestionadoHoy: hoyGs.length > 0,
-      gestionesHoy: hoyGs.length,
+      telefono: r.telefono || '', apariciones: num(r.apariciones),
+      gestiones: gs, gestionadoHoy: hoyGs.length > 0, gestionesHoy: hoyGs.length,
       ultima: gs[0] || null,
       diasSinGestion: gs[0] ? diasEntre(gs[0].fecha, hoy) : null,
-      promVigente: promVigente,
-      promVencida: promVencida
+      promVigente: ps.find(p => p.fecha_promesa >= hoy) || null,
+      promVencida: ps.find(p => p.fecha_promesa < hoy) || null
     };
   });
   CLIENTES.forEach(c => c.prioridad = puntajePrioridad(c));
@@ -826,8 +985,7 @@ function enriquecer(){
 
 function puntajePrioridad(c){
   let s = Math.min(c.atraso, 180) / 180 * 45;
-  if(!c.ultima) s += 45;
-  else s += Math.min(c.diasSinGestion, 30);
+  if(!c.ultima) s += 45; else s += Math.min(c.diasSinGestion, 30);
   if(c.promVencida) s += 35;
   if(c.gestionadoHoy) s -= 200;
   if(c.promVigente) s -= 25;
@@ -850,7 +1008,7 @@ function llenarFiltros(){
 function opciones(id, arr, primera){
   const el = $(id); if(!el) return;
   const prev = el.value;
-  el.innerHTML = '<option value="">'+primera+'</option>' +
+  el.innerHTML = '<option value="">' + primera + '</option>' +
     arr.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');
   if(arr.indexOf(prev) !== -1) el.value = prev;
 }
@@ -858,39 +1016,55 @@ function opciones(id, arr, primera){
 function actualizarBadges(){
   const hoy = hoyStr();
   const pend = D.promesas.filter(p => (p.estado||'').toLowerCase()==='pendiente' && p.fecha_promesa <= hoy).length;
-  ['promesas'].forEach(v => {
-    const b = $('bdg-'+v), d = $('dot-'+v);
-    if(b){ b.style.display = pend ? 'inline-block' : 'none'; b.textContent = pend; }
-    if(d){ d.style.display = pend ? 'block' : 'none'; }
-  });
+  const b = $('cnt-promesas');
+  if(b){ b.style.display = pend ? 'inline-block' : 'none'; b.textContent = pend; }
 }
 
 /* =====================================================================
    PANEL
    ===================================================================== */
+function kpi(clase, ico, titulo, valor, sub){
+  return '<div class="kpi"><div class="kpi-ico ' + clase + '">' + ICO[ico] + '</div>' +
+    '<div class="kpi-t">' + esc(titulo) + '</div>' +
+    '<div class="kpi-big">' + valor + '</div>' +
+    '<div class="kpi-sub">' + esc(sub) + '</div></div>';
+}
+
+function segRango(btn){
+  RANGO_DASH = btn.dataset.r;
+  document.querySelectorAll('#seg-rango button').forEach(b => b.classList.toggle('on', b === btn));
+  renderDashboard();
+}
+function segEquipo(btn){
+  RANGO_EQ = btn.dataset.r;
+  document.querySelectorAll('#seg-eq button').forEach(b => b.classList.toggle('on', b === btn));
+  renderEquipo();
+}
+
 function renderDashboard(){
   const hoy = hoyStr();
   const h = new Date().getHours();
-  $('dash-saludo').textContent = (h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches') + ', ' + USER.nombre.split(' ')[0];
-  $('dash-sub').textContent = D.fecha_reporte
-    ? 'Reporte del ' + fechaLarga(D.fecha_reporte) + ' · ' + CLIENTES.length + ' cuentas en tu vista'
-    : 'Todavía no se ha cargado ningún reporte.';
+  $('dash-sub').textContent = (h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches') + ', ' +
+    USER.nombre.split(' ')[0] + '. ' +
+    (D.fecha_reporte ? 'Reporte del ' + fechaLarga(D.fecha_reporte) + '.' : 'Todavía no se ha cargado ningún reporte.');
 
   const gestHoy = D.gestiones.filter(g => g.fecha === hoy);
-  const míasHoy = gestHoy.filter(g => g.gestor === USER.usuario);
+  const miasHoy = gestHoy.filter(g => g.gestor === USER.usuario);
   const sinTocar = CLIENTES.filter(c => !c.gestionadoHoy).length;
   const promAct = D.promesas.filter(p => (p.estado||'').toLowerCase()==='pendiente' && p.fecha_promesa >= hoy);
   const meta = num(D.config.meta_gestiones_dia) || 0;
+  const prom = CLIENTES.length ? Math.round(CLIENTES.reduce((s,c)=>s+c.atraso,0)/CLIENTES.length) : 0;
 
-  $('k-mora').textContent = CLIENTES.length;
-  $('k-mora-h').textContent = CLIENTES.length ? 'atraso promedio ' + Math.round(CLIENTES.reduce((s,c)=>s+c.atraso,0)/CLIENTES.length) + ' días' : 'sin reporte cargado';
-  $('k-gest').textContent = USER.rol==='gestor' ? míasHoy.length : gestHoy.length;
-  $('k-gest-h').textContent = USER.rol==='gestor'
-    ? (meta ? 'meta del día: ' + meta : 'gestiones tuyas hoy')
-    : míasHoy.length + ' tuyas · ' + new Set(gestHoy.map(g=>g.gestor)).size + ' gestores activos';
-  $('k-sin').textContent = sinTocar;
-  $('k-prom').textContent = promAct.length;
-  $('k-prom-h').textContent = L(promAct.reduce((s,p)=>s+num(p.monto),0)) + ' prometidos';
+  $('dash-kpis').innerHTML =
+    kpi('i-err','alerta','En mora', CLIENTES.length,
+        CLIENTES.length ? 'atraso promedio de ' + prom + ' días' : 'sin reporte cargado') +
+    kpi('i-azul','telefono','Gestionados hoy', USER.rol==='gestor' ? miasHoy.length : gestHoy.length,
+        USER.rol==='gestor'
+          ? (meta ? 'meta del día: ' + meta : 'gestiones tuyas hoy')
+          : miasHoy.length + ' tuyas · ' + new Set(gestHoy.map(g=>g.gestor)).size + ' gestores activos') +
+    kpi('i-amber','reloj','Sin tocar', sinTocar, 'nadie los ha contactado hoy') +
+    kpi('i-ok','billete','Promesas vigentes', promAct.length,
+        L(promAct.reduce((s,p)=>s+num(p.monto),0)) + ' prometidos');
 
   // Termómetro
   const cuenta = TRAMOS.map(()=>0);
@@ -899,23 +1073,21 @@ function renderDashboard(){
   $('termo-total').textContent = CLIENTES.length + ' cuentas';
   $('termo').innerHTML = TRAMOS.map((t,i) => {
     if(!cuenta[i]) return '';
-    const pct = cuenta[i]/total*100;
-    return '<div class="termo-seg" style="flex:'+Math.max(cuenta[i],1)+' 1 0;background:'+t.color+';color:#fff" title="'+t.label+'">'+
-      '<div class="tn">'+cuenta[i]+'</div><div class="tl">'+t.corto+' · '+pct.toFixed(0)+'%</div></div>';
-  }).join('') || '<div class="termo-seg" style="flex:1;color:var(--muted)"><div class="tl">Sin datos</div></div>';
-  $('termo-legend').innerHTML = TRAMOS.map((t,i) =>
-    '<span><i style="background:'+t.color+'"></i>'+t.label+' — '+cuenta[i]+'</span>').join('');
+    return '<div class="termo-seg" style="flex:' + cuenta[i] + ' 1 0;background:' + t.color + '" title="' + t.label + '">' +
+      '<div class="tn">' + cuenta[i] + '</div>' +
+      '<div class="tl">' + t.corto + ' · ' + (cuenta[i]/total*100).toFixed(0) + '%</div></div>';
+  }).join('') || '<div class="termo-seg" style="flex:1;color:var(--gris)"><div class="tl">Sin datos</div></div>';
+  $('termo-leg').innerHTML = TRAMOS.map((t,i) =>
+    '<span><i style="background:' + t.color + '"></i>' + t.label + ' — ' + cuenta[i] + '</span>').join('');
 
-  // Rango para gestiones
-  const rango = $('f-rango').value;
-  const desde = rango==='hoy' ? hoy : haceDias(parseInt(rango,10));
+  const desde = RANGO_DASH === 'hoy' ? hoy : haceDias(parseInt(RANGO_DASH,10));
   const gs = D.gestiones.filter(g => g.fecha >= desde);
-  $('rango-lab').textContent = rango==='hoy' ? 'Hoy' : 'Últimos '+rango+' días';
+  $('rango-sub').textContent = RANGO_DASH === 'hoy' ? 'Hoy' : 'Últimos ' + RANGO_DASH + ' días';
 
-  barras('por-gestor', agrupar(gs, g => g.gestor_nombre || g.gestor), 'Nadie ha registrado gestiones en este período.');
+  barras('por-gestor',    agrupar(gs, g => g.gestor_nombre || g.gestor), 'Nadie ha registrado gestiones en este período.');
   barras('por-resultado', agrupar(gs, g => g.resultado || 'Sin resultado'), 'Sin resultados registrados.');
-  barras('por-canal', agrupar(gs, g => g.canal || 'Sin canal'), 'Sin canales registrados.');
-  barras('por-cartera', agrupar(CLIENTES, c => c.cartera), 'No hay cuentas en el reporte.');
+  barras('por-canal',     agrupar(gs, g => g.canal || 'Sin canal'), 'Sin canales registrados.');
+  barras('por-cartera',   agrupar(CLIENTES, c => c.cartera), 'No hay cuentas en el reporte.');
 }
 
 function agrupar(arr, fn){
@@ -924,34 +1096,41 @@ function agrupar(arr, fn){
   return Object.keys(m).map(k => ({ k, n:m[k] })).sort((a,b)=>b.n-a.n);
 }
 
-function barras(id, datos, vacio){
+function barras(id, datos, textoVacio){
   const el = $(id); if(!el) return;
-  if(!datos.length){ el.innerHTML = '<div style="color:var(--muted);font-size:12.5px;padding:6px 0">'+vacio+'</div>'; return; }
+  if(!datos.length){ el.innerHTML = '<div style="color:var(--gris);font-size:12.5px;padding:6px 0">' + textoVacio + '</div>'; return; }
   const max = datos[0].n || 1;
   el.innerHTML = datos.slice(0,10).map(d =>
-    '<div class="bar-row"><div>'+
-      '<div class="bar-name">'+esc(d.k)+'</div>'+
-      '<div class="bar-track"><div class="bar-fill" style="width:'+(d.n/max*100)+'%"></div></div>'+
-    '</div><div class="bar-val">'+d.n+'</div></div>').join('');
+    '<div class="hbar">' +
+      '<div class="hbar-top"><span class="l">' + esc(d.k) + '</span><span class="v">' + d.n + '</span></div>' +
+      '<div class="hbar-track"><div class="hbar-fill" style="width:' + (d.n/max*100) + '%"></div></div>' +
+    '</div>').join('');
 }
 
 /* =====================================================================
    CARTERA EN MORA
    ===================================================================== */
+function chipEstado(v, texto, n){
+  return '<button class="chip' + (FILTRO_EST === v ? ' on' : '') + '" onclick="setEstado(\'' + v + '\')">' +
+    texto + '<span class="n">' + n + '</span></button>';
+}
+function setEstado(v){ FILTRO_EST = v; renderGestion(); }
+
 function clientesFiltrados(){
   const txt = normNombre($('f-txt').value);
   const cart = $('f-cart').value, mod = $('f-mod').value;
-  const est = $('f-est').value, tramo = $('f-tramo').value, ord = $('f-ord').value;
+  const tramo = $('f-tramo').value, ord = $('f-ord').value;
 
   let lista = CLIENTES.filter(c => {
     if(txt && normNombre(c.nombre).indexOf(txt) === -1) return false;
     if(cart && c.cartera !== cart) return false;
     if(mod && c.modalidad !== mod) return false;
     if(tramo !== '' && c.tramo !== parseInt(tramo,10)) return false;
-    if(est === 'sin'   && c.gestionadoHoy) return false;
-    if(est === 'con'   && !c.gestionadoHoy) return false;
-    if(est === 'prom'  && !c.promVigente) return false;
-    if(est === 'nunca' && c.gestiones.length) return false;
+    if(FILTRO_EST === 'sin'   && c.gestionadoHoy) return false;
+    if(FILTRO_EST === 'con'   && !c.gestionadoHoy) return false;
+    if(FILTRO_EST === 'prom'  && !c.promVigente) return false;
+    if(FILTRO_EST === 'venc'  && !c.promVencida) return false;
+    if(FILTRO_EST === 'nunca' && c.gestiones.length) return false;
     return true;
   });
 
@@ -963,75 +1142,78 @@ function clientesFiltrados(){
 }
 
 function renderGestion(){
+  $('chips-est').innerHTML =
+    chipEstado('',      'Todas',            CLIENTES.length) +
+    chipEstado('sin',   'Sin gestionar hoy',CLIENTES.filter(c=>!c.gestionadoHoy).length) +
+    chipEstado('con',   'Gestionados hoy',  CLIENTES.filter(c=>c.gestionadoHoy).length) +
+    chipEstado('prom',  'Con promesa',      CLIENTES.filter(c=>c.promVigente).length) +
+    chipEstado('venc',  'Promesa vencida',  CLIENTES.filter(c=>c.promVencida).length) +
+    chipEstado('nunca', 'Nunca gestionados',CLIENTES.filter(c=>!c.gestiones.length).length);
+
   const lista = clientesFiltrados();
   const hechos = CLIENTES.filter(c=>c.gestionadoHoy).length;
-  $('gestion-sub').textContent = D.fecha_reporte
-    ? 'Reporte del ' + fechaLarga(D.fecha_reporte)
-    : 'Sin reporte cargado';
+  $('gestion-sub').textContent = D.fecha_reporte ? 'Reporte del ' + fechaLarga(D.fecha_reporte) : 'Sin reporte cargado';
   $('gestion-count').textContent = lista.length + ' de ' + CLIENTES.length + ' cuentas · ' +
     hechos + ' gestionadas hoy (' + (CLIENTES.length ? Math.round(hechos/CLIENTES.length*100) : 0) + '%)';
 
   if(!lista.length){
     $('cli-list').innerHTML = CLIENTES.length
-      ? '<div class="empty"><div class="t">Nada con esos filtros</div><div class="s">Cambiá los filtros para ver otras cuentas.</div></div>'
-      : '<div class="empty"><div class="t">Todavía no hay reporte</div><div class="s">Pedile al supervisor que cargue el reporte del día desde la pestaña Cargar.</div></div>';
+      ? vacio('Nada con esos filtros','Cambiá los filtros de arriba para ver otras cuentas.')
+      : vacio('Todavía no hay reporte','Pedile al supervisor que cargue el reporte del día desde la pestaña Cargar.');
     return;
   }
 
-  const hoy = hoyStr();
   $('cli-list').innerHTML = lista.slice(0,400).map(c => {
     const t = TRAMOS[c.tramo];
-    let chips = '';
-    if(c.gestionadoHoy) chips += '<span class="chip moss">Gestionado hoy</span>';
-    if(c.promVencida)   chips += '<span class="chip terra">Promesa vencida</span>';
-    else if(c.promVigente) chips += '<span class="chip amber">Promete '+fechaCorta(c.promVigente.fecha_promesa)+' · '+L(c.promVigente.monto)+'</span>';
-    if(!c.gestiones.length) chips += '<span class="chip gray">Nunca gestionado</span>';
-    if(c.apariciones > 2) chips += '<span class="chip slate">'+c.apariciones+'ª vez en mora</span>';
+    let tags = '';
+    if(c.gestionadoHoy)      tags += '<span class="tag k">Gestionado hoy</span>';
+    if(c.promVencida)        tags += '<span class="tag m">Promesa vencida</span>';
+    else if(c.promVigente)   tags += '<span class="tag y">Promete ' + fechaCorta(c.promVigente.fecha_promesa) + ' · ' + L(c.promVigente.monto) + '</span>';
+    if(!c.gestiones.length)  tags += '<span class="tag">Nunca gestionado</span>';
+    if(c.apariciones > 2)    tags += '<span class="tag v">' + c.apariciones + 'ª vez en mora</span>';
+    if(c.monto)              tags += '<span class="tag b">' + L(c.monto) + '</span>';
 
     const ult = c.ultima
-      ? 'Último contacto: ' + fechaCorta(c.ultima.fecha) + ' · ' + esc(c.ultima.resultado || c.ultima.canal)
+      ? 'Último contacto: ' + fechaCorta(c.ultima.fecha) + ' · ' + esc(c.ultima.resultado || c.ultima.canal) + ' · ' + esc(c.ultima.gestor_nombre || c.ultima.gestor)
       : 'Sin contactos registrados';
 
-    return '<div class="cli" onclick="abrirCliente(\''+c.id+'\')">'+
-      '<div class="strip" style="background:'+t.color+'"></div>'+
-      '<div style="min-width:0">'+
-        '<div class="cli-name">'+esc(c.nombre)+'</div>'+
-        '<div class="cli-meta">'+
-          '<span>'+esc(c.cartera)+'</span>'+
-          (c.modalidad ? '<span>·</span><span>'+esc(c.modalidad)+'</span>' : '')+
-          (c.fecha_cuota ? '<span>·</span><span>Cuota '+fechaCorta(c.fecha_cuota)+'</span>' : '')+
-          (c.monto ? '<span>·</span><span class="mono">'+L(c.monto)+'</span>' : '')+
-        '</div>'+
-        '<div class="cli-meta" style="margin-top:5px">'+chips+'</div>'+
-        '<div class="cli-meta" style="margin-top:4px">'+esc(ult)+'</div>'+
-      '</div>'+
-      '<div class="cli-right">'+
-        '<div class="cli-atraso"><div class="n" style="color:'+t.color+'">'+c.atraso+'</div><div class="l">días</div></div>'+
-      '</div>'+
+    return '<div class="card" style="border-left-color:' + t.color + '" onclick="abrirCliente(\'' + c.id + '\')">' +
+      '<div class="c-top">' +
+        '<div style="min-width:0">' +
+          '<div class="c-nom">' + esc(c.nombre) + '</div>' +
+          '<div class="c-sub">' + esc(c.cartera) +
+            (c.modalidad ? ' · ' + esc(c.modalidad) : '') +
+            (c.fecha_cuota ? ' · cuota ' + fechaCorta(c.fecha_cuota) : '') + '</div>' +
+        '</div>' +
+        '<div class="c-dias"><div class="n" style="color:' + t.color + '">' + c.atraso + '</div><div class="l">días</div></div>' +
+      '</div>' +
+      (tags ? '<div class="c-meta">' + tags + '</div>' : '') +
+      '<div class="c-ult">' + esc(ult) + '</div>' +
     '</div>';
   }).join('');
+
   if(lista.length > 400){
-    $('cli-list').innerHTML += '<div style="text-align:center;color:var(--muted);font-size:12.5px;padding:14px">Mostrando las primeras 400. Usá los filtros para acotar.</div>';
+    $('cli-list').innerHTML += '<div style="text-align:center;color:var(--gris);font-size:12.5px;padding:14px">' +
+      'Mostrando las primeras 400. Usá los filtros para acotar.</div>';
   }
 }
 
 function siguienteCliente(){
   const lista = clientesFiltrados().filter(c => !c.gestionadoHoy);
-  if(!lista.length){ toast('No queda nadie sin gestionar con esos filtros', 'good'); return; }
+  if(!lista.length){ toast('No queda nadie sin gestionar con esos filtros','k'); return; }
   abrirCliente(lista[0].id);
 }
 
 /* =====================================================================
-   MODAL DE CLIENTE
+   FICHA DE CLIENTE
    ===================================================================== */
 function abrirCliente(id){
   MC = CLIENTES.find(c => c.id === id);
   if(!MC) return;
   const t = TRAMOS[MC.tramo];
   $('mc-nombre').textContent = MC.nombre;
-  $('mc-sub').innerHTML = '<span style="color:'+t.color+';font-weight:700">'+MC.atraso+' días de atraso</span> · ' +
-    esc(MC.cartera) + (MC.modalidad ? ' · ' + esc(MC.modalidad) : '') +
-    (MC.monto ? ' · ' + L(MC.monto) : '');
+  $('mc-sub').innerHTML = '<b style="color:' + t.color + '">' + MC.atraso + ' días de atraso</b> · ' +
+    esc(MC.cartera) + (MC.modalidad ? ' · ' + esc(MC.modalidad) : '') + (MC.monto ? ' · ' + L(MC.monto) : '');
   $('mc-tel').value = MC.telefono || '';
   $('mc-com').value = '';
   $('mc-usar-prom').checked = false;
@@ -1040,20 +1222,18 @@ function abrirCliente(id){
 
   const canales = (D.config.canales || 'Llamada,WhatsApp,SMS,Visita,Correo').split(',').map(s=>s.trim());
   const results = (D.config.resultados || 'Contactado,No contesta,Promesa de pago,Ya pago').split(',').map(s=>s.trim());
-  $('mc-canales').innerHTML = canales.map(c =>
-    '<button class="opt" data-g="canal" onclick="elegir(this)">'+esc(c)+'</button>').join('');
-  $('mc-resultados').innerHTML = results.map(c =>
-    '<button class="opt" data-g="resultado" onclick="elegir(this)">'+esc(c)+'</button>').join('');
+  $('mc-canales').innerHTML = canales.map(c => '<button data-g="canal" onclick="elegir(this)">' + esc(c) + '</button>').join('');
+  $('mc-resultados').innerHTML = results.map(c => '<button data-g="resultado" onclick="elegir(this)">' + esc(c) + '</button>').join('');
 
   renderHistorialCliente();
   $('ov-cliente').classList.add('on');
   T0 = Date.now();
   clearInterval(TIMER);
+  $('mc-timer').textContent = '0:00';
   TIMER = setInterval(()=>{
     const s = Math.floor((Date.now()-T0)/1000);
     $('mc-timer').textContent = Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
   }, 1000);
-  $('mc-timer').textContent = '0:00';
 }
 
 function cerrarCliente(){
@@ -1064,14 +1244,14 @@ function cerrarCliente(){
 
 function elegir(btn){
   const g = btn.dataset.g;
-  document.querySelectorAll('[data-g="'+g+'"]').forEach(b => b.classList.remove('on'));
+  document.querySelectorAll('[data-g="' + g + '"]').forEach(b => b.classList.remove('on'));
   btn.classList.add('on');
   if(g === 'resultado' && /promesa/i.test(btn.textContent) && !$('mc-usar-prom').checked){
     $('mc-usar-prom').checked = true; togglePromesa();
   }
 }
 function seleccion(g){
-  const b = document.querySelector('[data-g="'+g+'"].on');
+  const b = document.querySelector('[data-g="' + g + '"].on');
   return b ? b.textContent : '';
 }
 function togglePromesa(){
@@ -1084,40 +1264,40 @@ function renderHistorialCliente(){
   const items = [];
   gs.forEach(g => items.push({ f:g.fecha, h:g.hora, tipo:'g', d:g }));
   ps.forEach(p => items.push({ f:p.fecha_registro, h:'', tipo:'p', d:p }));
-  items.sort((a,b) => (b.f+b.h).localeCompare(a.f+a.h));
+  items.sort((a,b)=> (b.f+b.h).localeCompare(a.f+a.h));
+  $('mc-hist-n').textContent = gs.length + ' gestiones · ' + ps.length + ' promesas';
 
   let html = '';
   if(MC.comentario_reporte || MC.promesa_reporte || MC.contactado_reporte){
-    html += '<div class="card" style="padding:12px 14px;margin-bottom:12px;background:var(--line-2);box-shadow:none">'+
-      '<div style="font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Del reporte de Sheets</div>'+
-      (MC.contactado_reporte ? '<div style="font-size:12.5px">Contactado: <b>'+esc(MC.contactado_reporte)+'</b></div>' : '')+
-      (MC.promesa_reporte ? '<div style="font-size:12.5px">Promesa: '+esc(MC.promesa_reporte)+'</div>' : '')+
-      (MC.comentario_reporte ? '<div style="font-size:12.5px;margin-top:4px">'+esc(MC.comentario_reporte)+'</div>' : '')+
-    '</div>';
+    html += '<div class="del-reporte"><div class="dr-t">Del reporte de Sheets</div>' +
+      (MC.contactado_reporte ? '<div class="dr-l">Contactado: <b>' + esc(MC.contactado_reporte) + '</b></div>' : '') +
+      (MC.promesa_reporte ? '<div class="dr-l">Promesa: ' + esc(MC.promesa_reporte) + '</div>' : '') +
+      (MC.comentario_reporte ? '<div class="dr-l">' + esc(MC.comentario_reporte) + '</div>' : '') +
+      '</div>';
   }
   if(!items.length){
-    html += '<div style="color:var(--muted);font-size:13px">Todavía nadie ha registrado una gestión con este cliente. Sé el primero.</div>';
+    html += '<div style="color:var(--gris);font-size:13px">Todavía nadie ha registrado una gestión con este cliente. Sé el primero.</div>';
   } else {
     html += items.slice(0,40).map(it => {
       if(it.tipo === 'g'){
         const g = it.d;
-        return '<div class="hist-item">'+
-          '<div class="hist-h"><b class="mono">'+fechaCorta(g.fecha)+' '+esc(g.hora)+'</b>'+
-            '<span class="chip gray">'+esc(g.canal||'—')+'</span>'+
-            '<span class="chip slate">'+esc(g.resultado||'—')+'</span>'+
-            '<span style="color:var(--muted)">'+esc(g.gestor_nombre||g.gestor)+'</span></div>'+
-          (g.comentario ? '<div class="hist-c">'+esc(g.comentario)+'</div>' : '')+
+        return '<div class="linea">' +
+          '<div class="linea-h"><span class="linea-f">' + fechaCorta(g.fecha) + ' ' + esc(g.hora) + '</span>' +
+            '<span class="tag">' + esc(g.canal||'—') + '</span>' +
+            '<span class="tag b">' + esc(g.resultado||'—') + '</span>' +
+            '<span style="color:var(--gris)">' + esc(g.gestor_nombre||g.gestor) + '</span></div>' +
+          (g.comentario ? '<div class="linea-c">' + esc(g.comentario) + '</div>' : '') +
         '</div>';
       }
       const p = it.d;
-      const est = (p.estado||'').toLowerCase();
-      const chip = est==='cumplida' ? 'moss' : est==='incumplida' ? 'terra' : 'amber';
-      return '<div class="hist-item p">'+
-        '<div class="hist-h"><b class="mono">'+fechaCorta(p.fecha_registro)+'</b>'+
-          '<span class="chip '+chip+'">Promesa '+esc(p.estado)+'</span>'+
-          '<span class="mono" style="font-weight:700">'+L(p.monto)+'</span>'+
-          '<span style="color:var(--muted)">para el '+fechaCorta(p.fecha_promesa)+' '+esc(p.hora_promesa||'')+'</span></div>'+
-        (p.comentario ? '<div class="hist-c">'+esc(p.comentario)+'</div>' : '')+
+      const e = (p.estado||'').toLowerCase();
+      const cls = e === 'cumplida' ? 'k' : e === 'incumplida' ? 'm' : 'y';
+      return '<div class="linea pro">' +
+        '<div class="linea-h"><span class="linea-f">' + fechaCorta(p.fecha_registro) + '</span>' +
+          '<span class="tag ' + cls + '">Promesa ' + esc(p.estado) + '</span>' +
+          '<span class="tag b">' + L(p.monto) + '</span>' +
+          '<span style="color:var(--gris)">para el ' + fechaCorta(p.fecha_promesa) + ' ' + esc(p.hora_promesa||'') + '</span></div>' +
+        (p.comentario ? '<div class="linea-c">' + esc(p.comentario) + '</div>' : '') +
       '</div>';
     }).join('');
   }
@@ -1133,7 +1313,7 @@ function whatsapp(){
   let t = $('mc-tel').value.replace(/[^0-9]/g,'');
   if(!t){ toast('Escribí un teléfono primero'); return; }
   if(t.length === 8) t = '504' + t;
-  const msg = 'Buen día ' + MC.nombre.split(' ')[0] + ', le escribimos de ' + (D.config.empresa||'la empresa') +
+  const msg = 'Buen día ' + MC.nombre.split(' ')[0] + ', le escribimos de ' + (D.config.empresa || 'Más Pisto') +
     ' por su cuota con ' + MC.atraso + ' días de atraso. ¿Cuándo podemos esperar su pago?';
   window.open('https://wa.me/' + t + '?text=' + encodeURIComponent(msg), '_blank');
 }
@@ -1141,8 +1321,8 @@ function whatsapp(){
 async function guardarGestion(){
   if(!MC) return;
   const canal = seleccion('canal'), resultado = seleccion('resultado');
-  if(!canal){ toast('Elegí el canal que usaste', 'bad'); return; }
-  if(!resultado){ toast('Elegí el resultado del contacto', 'bad'); return; }
+  if(!canal){ toast('Elegí el canal que usaste','m'); return; }
+  if(!resultado){ toast('Elegí el resultado del contacto','m'); return; }
 
   const promesa = $('mc-usar-prom').checked ? {
     fecha_promesa: $('mc-pf').value,
@@ -1150,11 +1330,11 @@ async function guardarGestion(){
     monto: num($('mc-pm').value),
     comentario: $('mc-pc').value.trim()
   } : null;
-  if(promesa && !promesa.fecha_promesa){ toast('La promesa necesita una fecha', 'bad'); return; }
-  if(promesa && !promesa.monto){ toast('La promesa necesita un monto', 'bad'); return; }
+  if(promesa && !promesa.fecha_promesa){ toast('La promesa necesita una fecha','m'); return; }
+  if(promesa && !promesa.monto){ toast('La promesa necesita un monto','m'); return; }
 
   const btn = $('mc-guardar');
-  btn.disabled = true; btn.textContent = 'Guardando…';
+  btn.disabled = true; btn.innerHTML = '<span class="sp"></span>Guardando…';
   const ahora = new Date();
   const r = await api('guardarGestion', {
     usuario: USER.usuario,
@@ -1169,18 +1349,15 @@ async function guardarGestion(){
     promesa: promesa
   });
   btn.disabled = false; btn.textContent = 'Guardar gestión';
-  if(!r.ok){ toast(r.error, 'bad'); return; }
+  if(!r.ok){ toast(r.error,'m'); return; }
 
-  // Actualización local inmediata
   D.gestiones.unshift(r.gestion);
   if(r.promesa) D.promesas.unshift(r.promesa);
   const reg = D.clientes.find(c => c.cliente_id === MC.id);
   if(reg) reg.telefono = $('mc-tel').value.trim();
-  enriquecer();
-  llenarFiltros();
-  actualizarBadges();
+  enriquecer(); llenarFiltros(); actualizarBadges();
   cerrarCliente();
-  toast(promesa ? 'Gestión y promesa guardadas' : 'Gestión guardada', 'good');
+  toast(promesa ? 'Gestión y promesa guardadas' : 'Gestión guardada', 'k');
   ir(VISTA);
 }
 
@@ -1194,18 +1371,19 @@ function promesasActivas(){
 function renderPromesas(){
   const hoy = hoyStr();
   const act = promesasActivas();
-  const hoyP  = act.filter(p => p.fecha_promesa === hoy);
-  const venc  = act.filter(p => p.fecha_promesa < hoy);
-  const prox  = act.filter(p => p.fecha_promesa > hoy);
-  const cerr  = D.promesas.filter(p => ['cumplida','incumplida'].indexOf((p.estado||'').toLowerCase()) !== -1);
-  const cump  = cerr.filter(p => (p.estado||'').toLowerCase() === 'cumplida');
-
+  const hoyP = act.filter(p => p.fecha_promesa === hoy);
+  const venc = act.filter(p => p.fecha_promesa < hoy);
+  const prox = act.filter(p => p.fecha_promesa > hoy);
+  const cerr = D.promesas.filter(p => ['cumplida','incumplida'].indexOf((p.estado||'').toLowerCase()) !== -1);
+  const cump = cerr.filter(p => (p.estado||'').toLowerCase() === 'cumplida');
   const suma = a => L(a.reduce((s,p)=>s+num(p.monto),0));
-  $('p-hoy').textContent = hoyP.length;  $('p-hoy-m').textContent = suma(hoyP);
-  $('p-venc').textContent = venc.length; $('p-venc-m').textContent = suma(venc);
-  $('p-prox').textContent = prox.length; $('p-prox-m').textContent = suma(prox);
-  $('p-cump').textContent = cump.length;
-  $('p-cump-pct').textContent = cerr.length ? Math.round(cump.length/cerr.length*100) + '% de cumplimiento' : 'sin promesas cerradas';
+
+  $('prom-kpis').innerHTML =
+    kpi('i-amber','reloj','Para hoy', hoyP.length, suma(hoyP)) +
+    kpi('i-err','alerta','Vencidas', venc.length, suma(venc)) +
+    kpi('i-azul','promesas','Próximas', prox.length, suma(prox)) +
+    kpi('i-ok','billete','Cumplidas', cump.length,
+        cerr.length ? Math.round(cump.length/cerr.length*100) + '% de cumplimiento' : 'sin promesas cerradas');
 
   const filtro = $('fp-est').value, g = $('fp-gestor').value;
   let lista = filtro === 'activas'  ? venc.concat(hoyP, prox)
@@ -1216,80 +1394,81 @@ function renderPromesas(){
   if(g) lista = lista.filter(p => (p.gestor_nombre||p.gestor) === g);
   lista.sort((a,b)=> (a.fecha_promesa+(a.hora_promesa||'')).localeCompare(b.fecha_promesa+(b.hora_promesa||'')));
 
-  if(!lista.length){
-    $('prom-list').innerHTML = '<div class="empty"><div class="t">Sin promesas acá</div><div class="s">Agendá una promesa desde la ficha de un cliente en la pestaña Cartera.</div></div>';
-    return;
-  }
-  $('prom-list').innerHTML = lista.map(p => tarjetaPromesa(p, true)).join('');
+  $('prom-list').innerHTML = lista.length
+    ? lista.map(p => tarjetaPromesa(p, true)).join('')
+    : vacio('Sin promesas acá','Agendá una promesa desde la ficha de un cliente en la pestaña Cartera.');
 }
 
 function tarjetaPromesa(p, conAcciones){
   const hoy = hoyStr();
   const est = (p.estado||'').toLowerCase();
-  const clase = est !== 'pendiente' ? '' : p.fecha_promesa < hoy ? ' vencida' : p.fecha_promesa === hoy ? ' hoy' : '';
-  const chip = est === 'cumplida' ? '<span class="chip moss">Cumplida</span>'
-             : est === 'incumplida' ? '<span class="chip terra">Incumplida</span>'
-             : p.fecha_promesa < hoy ? '<span class="chip terra">Vencida hace '+diasEntre(p.fecha_promesa,hoy)+'d</span>'
-             : p.fecha_promesa === hoy ? '<span class="chip amber">Hoy</span>'
-             : '<span class="chip slate">En '+diasEntre(hoy,p.fecha_promesa)+'d</span>';
+  const clase = est !== 'pendiente' ? ' cerrada'
+              : p.fecha_promesa < hoy ? ' vencida'
+              : p.fecha_promesa === hoy ? ' hoy' : '';
+  const tag = est === 'cumplida'  ? '<span class="tag k">Cumplida</span>'
+            : est === 'incumplida'? '<span class="tag m">Incumplida</span>'
+            : p.fecha_promesa < hoy  ? '<span class="tag m">Vencida hace ' + diasEntre(p.fecha_promesa,hoy) + 'd</span>'
+            : p.fecha_promesa === hoy? '<span class="tag y">Hoy</span>'
+            : '<span class="tag b">En ' + diasEntre(hoy,p.fecha_promesa) + 'd</span>';
 
-  return '<div class="prom-card'+clase+'">'+
-    '<div class="prom-hora"><div class="d">'+fechaCorta(p.fecha_promesa)+'</div>'+esc(p.hora_promesa||'--:--')+'</div>'+
-    '<div style="min-width:0">'+
-      '<div style="font-weight:600;font-size:14px">'+esc(p.cliente)+'</div>'+
-      '<div style="font-size:11.5px;color:var(--muted);margin-top:2px;display:flex;gap:7px;flex-wrap:wrap;align-items:center">'+
-        chip+'<span>'+esc(p.cartera||'')+'</span><span>·</span><span>'+esc(p.gestor_nombre||p.gestor)+'</span></div>'+
-      (p.comentario ? '<div style="font-size:12.5px;color:var(--ink-2);margin-top:5px">'+esc(p.comentario)+'</div>' : '')+
+  return '<div class="prom' + clase + '">' +
+    '<div class="prom-cuando"><div class="d">' + fechaCorta(p.fecha_promesa) + '</div>' +
+      '<div class="h">' + esc(p.hora_promesa||'--:--') + '</div></div>' +
+    '<div style="min-width:0">' +
+      '<div class="prom-nom">' + esc(p.cliente) + '</div>' +
+      '<div class="prom-meta">' + tag +
+        '<span>' + esc(p.cartera||'') + '</span><span>·</span>' +
+        '<span>' + esc(p.gestor_nombre||p.gestor) + '</span></div>' +
+      (p.comentario ? '<div class="prom-com">' + esc(p.comentario) + '</div>' : '') +
       (conAcciones && est === 'pendiente'
-        ? '<div style="display:flex;gap:6px;margin-top:9px;flex-wrap:wrap">'+
-            '<button class="btn btn-moss btn-sm" onclick="cerrarPromesa(\''+p.id+'\',\'Cumplida\')">Pagó</button>'+
-            '<button class="btn btn-ghost btn-sm" onclick="cerrarPromesa(\''+p.id+'\',\'Incumplida\')">No pagó</button>'+
-            '<button class="btn btn-ghost btn-sm" onclick="cerrar(\'ov-recordar\');abrirCliente(\''+p.cliente_id+'\')">Abrir ficha</button>'+
-          '</div>' : '')+
-    '</div>'+
-    '<div class="prom-monto">'+L(p.monto)+'</div>'+
+        ? '<div class="prom-acc">' +
+            '<button class="btn btn-k btn-sm" onclick="cerrarPromesa(\'' + p.id + '\',\'Cumplida\')">Pagó</button>' +
+            '<button class="btn btn-g btn-sm" onclick="cerrarPromesa(\'' + p.id + '\',\'Incumplida\')">No pagó</button>' +
+            '<button class="btn btn-g btn-sm" onclick="cerrarModal(\'ov-recordar\');abrirCliente(\'' + p.cliente_id + '\')">Abrir ficha</button>' +
+          '</div>' : '') +
+    '</div>' +
+    '<div class="prom-monto">' + L(p.monto) + '</div>' +
   '</div>';
 }
 
 async function cerrarPromesa(id, estado){
   const r = await api('cerrarPromesa', { usuario: USER.usuario, id, estado });
-  if(!r.ok){ toast(r.error, 'bad'); return; }
+  if(!r.ok){ toast(r.error,'m'); return; }
   const p = D.promesas.find(x => x.id === id);
   if(p){ p.estado = estado; p.fecha_cierre = hoyStr(); }
   enriquecer(); actualizarBadges(); renderPromesas();
-  toast(estado === 'Cumplida' ? 'Promesa marcada como cumplida' : 'Promesa marcada como incumplida', estado==='Cumplida'?'good':'');
+  toast(estado === 'Cumplida' ? 'Promesa marcada como cumplida' : 'Promesa marcada como incumplida',
+        estado === 'Cumplida' ? 'k' : '');
 }
 
 function vigilarPromesas(){
   const hoy = hoyStr();
   const act = promesasActivas().filter(p => p.fecha_promesa <= hoy);
-  const míos = USER.rol === 'gestor' ? act.filter(p => p.gestor === USER.usuario) : act;
-  if(!míos.length) return;
+  const mias = USER.rol === 'gestor' ? act.filter(p => p.gestor === USER.usuario) : act;
+  if(!mias.length) return;
 
-  // Aviso al abrir la app
   if(!AVISADAS._inicio){
     AVISADAS._inicio = true;
-    const hoyN = míos.filter(p => p.fecha_promesa === hoy).length;
-    const vencN = míos.filter(p => p.fecha_promesa < hoy).length;
-    $('mr-sub').textContent = hoyN + ' para hoy · ' + vencN + ' vencidas · ' +
-      L(míos.reduce((s,p)=>s+num(p.monto),0)) + ' en juego';
-    $('mr-list').innerHTML = míos
+    const nHoy = mias.filter(p => p.fecha_promesa === hoy).length;
+    const nVenc = mias.filter(p => p.fecha_promesa < hoy).length;
+    $('mr-sub').textContent = nHoy + ' para hoy · ' + nVenc + ' vencidas · ' +
+      L(mias.reduce((s,p)=>s+num(p.monto),0)) + ' en juego';
+    $('mr-list').innerHTML = mias
       .sort((a,b)=>(a.fecha_promesa+(a.hora_promesa||'')).localeCompare(b.fecha_promesa+(b.hora_promesa||'')))
       .slice(0,12).map(p => tarjetaPromesa(p, true)).join('');
     $('ov-recordar').classList.add('on');
     return;
   }
 
-  // Aviso 15 minutos antes de la hora prometida
   const ahora = new Date();
   const minAhora = ahora.getHours()*60 + ahora.getMinutes();
-  míos.filter(p => p.fecha_promesa === hoy && p.hora_promesa).forEach(p => {
+  mias.filter(p => p.fecha_promesa === hoy && p.hora_promesa).forEach(p => {
     if(AVISADAS[p.id]) return;
-    const [hh,mm] = p.hora_promesa.split(':').map(Number);
-    const min = hh*60 + mm;
+    const partes = p.hora_promesa.split(':');
+    const min = parseInt(partes[0],10)*60 + parseInt(partes[1],10);
     if(min - minAhora <= 15 && min - minAhora >= -1){
       AVISADAS[p.id] = true;
-      toast('Promesa de ' + p.cliente + ' a las ' + p.hora_promesa + ' · ' + L(p.monto));
+      aviso('Promesa a las ' + p.hora_promesa, p.cliente + ' · ' + L(p.monto));
     }
   });
 }
@@ -1315,23 +1494,23 @@ function gestionesFiltradas(){
 function renderBitacora(){
   const list = gestionesFiltradas();
   if(!list.length){
-    $('bit-tbl').innerHTML = '<tbody><tr><td><div class="empty"><div class="t">Sin registros</div><div class="s">Las gestiones aparecen acá apenas alguien las guarda.</div></div></td></tr></tbody>';
+    $('bit-tbl').innerHTML = '<tbody><tr><td style="border:none">' +
+      vacio('Sin registros','Las gestiones aparecen acá apenas alguien las guarda.') + '</td></tr></tbody>';
     return;
   }
   $('bit-tbl').innerHTML =
     '<thead><tr><th>Fecha</th><th>Hora</th><th>Cliente</th><th>Cartera</th><th>Gestor</th><th>Canal</th><th>Resultado</th><th>Comentario</th></tr></thead><tbody>' +
     list.slice(0,600).map(g =>
-      '<tr>'+
-        '<td class="mono">'+fechaCorta(g.fecha)+'</td>'+
-        '<td class="mono">'+esc(g.hora)+'</td>'+
-        '<td><b>'+esc(g.cliente)+'</b></td>'+
-        '<td style="color:var(--muted)">'+esc(g.cartera)+'</td>'+
-        '<td>'+esc(g.gestor_nombre||g.gestor)+'</td>'+
-        '<td><span class="chip gray">'+esc(g.canal)+'</span></td>'+
-        '<td><span class="chip slate">'+esc(g.resultado)+'</span></td>'+
-        '<td style="max-width:320px">'+esc(g.comentario)+'</td>'+
-      '</tr>').join('') +
-    '</tbody>';
+      '<tr>' +
+        '<td class="nw">' + fechaCorta(g.fecha) + '</td>' +
+        '<td class="nw">' + esc(g.hora) + '</td>' +
+        '<td><b>' + esc(g.cliente) + '</b></td>' +
+        '<td style="color:var(--gris)">' + esc(g.cartera) + '</td>' +
+        '<td class="nw">' + esc(g.gestor_nombre||g.gestor) + '</td>' +
+        '<td><span class="tag">' + esc(g.canal) + '</span></td>' +
+        '<td><span class="tag b">' + esc(g.resultado) + '</span></td>' +
+        '<td style="min-width:200px">' + esc(g.comentario) + '</td>' +
+      '</tr>').join('') + '</tbody>';
 }
 
 function exportarBitacora(){
@@ -1351,54 +1530,47 @@ function exportarBitacora(){
    EQUIPO
    ===================================================================== */
 function renderEquipo(){
-  const rango = $('fe-rango').value;
-  const desde = rango === 'hoy' ? hoyStr() : haceDias(parseInt(rango,10));
+  const desde = RANGO_EQ === 'hoy' ? hoyStr() : haceDias(parseInt(RANGO_EQ,10));
   const gs = D.gestiones.filter(g => g.fecha >= desde);
   const ps = D.promesas.filter(p => p.fecha_registro >= desde);
 
   const m = {};
-  const tocar = k => (m[k] = m[k] || { gestiones:0, clientes:new Set(), contactos:0, promesas:0, monto:0, cumplidas:0, cerradas:0, segundos:0 });
+  const tocar = k => (m[k] = m[k] || { gestiones:0, clientes:new Set(), contactos:0, promesas:0, monto:0, cumplidas:0, cerradas:0 });
   gs.forEach(g => {
-    const k = g.gestor_nombre || g.gestor;
-    const x = tocar(k);
-    x.gestiones++;
-    x.clientes.add(g.cliente_id);
-    x.segundos += num(g.duracion_seg);
+    const x = tocar(g.gestor_nombre || g.gestor);
+    x.gestiones++; x.clientes.add(g.cliente_id);
     if(/contactad|promesa|ya pago|tercero/i.test(g.resultado||'')) x.contactos++;
   });
   ps.forEach(p => {
-    const k = p.gestor_nombre || p.gestor;
-    const x = tocar(k);
+    const x = tocar(p.gestor_nombre || p.gestor);
     x.promesas++; x.monto += num(p.monto);
     const e = (p.estado||'').toLowerCase();
     if(e === 'cumplida'){ x.cumplidas++; x.cerradas++; }
     if(e === 'incumplida') x.cerradas++;
   });
 
-  const filas = Object.keys(m).map(k => Object.assign({ gestor:k }, m[k]))
-    .sort((a,b) => b.gestiones - a.gestiones);
-
+  const filas = Object.keys(m).map(k => Object.assign({ gestor:k }, m[k])).sort((a,b)=> b.gestiones - a.gestiones);
   if(!filas.length){
-    $('eq-tbl').innerHTML = '<tbody><tr><td><div class="empty"><div class="t">Sin actividad en el período</div><div class="s">Cambiá el rango o esperá a que el equipo registre gestiones.</div></div></td></tr></tbody>';
+    $('eq-tbl').innerHTML = '<tbody><tr><td style="border:none">' +
+      vacio('Sin actividad en el período','Cambiá el rango o esperá a que el equipo registre gestiones.') + '</td></tr></tbody>';
     return;
   }
   const max = filas[0].gestiones || 1;
   $('eq-tbl').innerHTML =
     '<thead><tr><th></th><th>Gestor</th><th>Gestiones</th><th>Clientes</th><th>Contactos</th><th>Efectividad</th><th>Promesas</th><th>Monto prometido</th><th>Cumplimiento</th></tr></thead><tbody>' +
     filas.map((f,i) =>
-      '<tr>'+
-        '<td class="mono" style="color:var(--muted)">'+(i+1)+'</td>'+
-        '<td><b>'+esc(f.gestor)+'</b>'+
-          '<div class="bar-track" style="width:110px"><div class="bar-fill" style="width:'+(f.gestiones/max*100)+'%"></div></div></td>'+
-        '<td class="mono" style="font-weight:700">'+f.gestiones+'</td>'+
-        '<td class="mono">'+f.clientes.size+'</td>'+
-        '<td class="mono">'+f.contactos+'</td>'+
-        '<td class="mono">'+(f.gestiones ? Math.round(f.contactos/f.gestiones*100) : 0)+'%</td>'+
-        '<td class="mono">'+f.promesas+'</td>'+
-        '<td class="mono">'+L(f.monto)+'</td>'+
-        '<td class="mono">'+(f.cerradas ? Math.round(f.cumplidas/f.cerradas*100)+'%' : '—')+'</td>'+
-      '</tr>').join('') +
-    '</tbody>';
+      '<tr>' +
+        '<td class="rank' + (i===0?' p1':'') + '">' + (i+1) + '</td>' +
+        '<td style="min-width:150px"><b>' + esc(f.gestor) + '</b>' +
+          '<div class="hbar-track" style="margin-top:5px"><div class="hbar-fill" style="width:' + (f.gestiones/max*100) + '%"></div></div></td>' +
+        '<td class="nw"><b>' + f.gestiones + '</b></td>' +
+        '<td class="nw">' + f.clientes.size + '</td>' +
+        '<td class="nw">' + f.contactos + '</td>' +
+        '<td class="nw">' + (f.gestiones ? Math.round(f.contactos/f.gestiones*100) : 0) + '%</td>' +
+        '<td class="nw">' + f.promesas + '</td>' +
+        '<td class="nw">' + L(f.monto) + '</td>' +
+        '<td class="nw">' + (f.cerradas ? Math.round(f.cumplidas/f.cerradas*100) + '%' : '—') + '</td>' +
+      '</tr>').join('') + '</tbody>';
 }
 
 /* =====================================================================
@@ -1423,8 +1595,7 @@ function parseFecha(v){
   if(v === null || v === undefined || v === '') return '';
   if(v instanceof Date && !isNaN(v)) return hoyStr(v);
   if(typeof v === 'number'){
-    const ms = Math.round((v - 25569) * 86400000);
-    const d = new Date(ms);
+    const d = new Date(Math.round((v - 25569) * 86400000));
     return hoyStr(new Date(d.getTime() + d.getTimezoneOffset()*60000));
   }
   const s = String(v).trim();
@@ -1442,9 +1613,9 @@ function detectarColumnas(cabeceras){
     return normNombre(crudo);
   });
   const mapa = {}; const usados = {};
-  // Primero coincidencias exactas, luego parciales, respetando el orden de SINONIMOS
   [0,1].forEach(pasada => {
-    SINONIMOS.forEach(([campo, claves]) => {
+    SINONIMOS.forEach(par => {
+      const campo = par[0], claves = par[1];
       if(mapa[campo] !== undefined) return;
       for(let i=0;i<norm.length;i++){
         if(usados[i] || !norm[i]) continue;
@@ -1468,21 +1639,27 @@ function archivoElegido(file){
       const filas = XLSX.utils.sheet_to_json(ws, { header:1, defval:'', raw:true, blankrows:false });
       procesarFilas(filas, file.name, wb.SheetNames[0]);
     }catch(err){
-      $('carga-preview').innerHTML = '<div class="err">No pude leer el archivo. Guardalo como .xlsx o .csv e intentá de nuevo.</div>';
+      $('carga-preview').innerHTML = '<div class="msg no">No pude leer el archivo. Guardalo como .xlsx o .csv e intentá de nuevo.</div>';
     }
   };
   fr.readAsArrayBuffer(file);
 }
 
+function campoLegible(c){
+  return ({ num_reporte:'Número', cliente:'Cliente', modalidad:'Modalidad', fecha_cuota:'Fecha de cuota',
+    atraso_dias:'Atraso en días', cartera:'Cartera', cartera_anterior:'Cartera anterior', monto:'Monto',
+    comentarios_reporte:'Comentarios', promesa_reporte:'Promesas', contactado_reporte:'Contactado',
+    telefono:'Teléfono' })[c] || c;
+}
+
 function procesarFilas(filas, nombreArchivo, nombreHoja){
-  // Buscar la fila de encabezados en las primeras 15 filas
   let iCab = -1, mapa = null;
   for(let i=0; i<Math.min(filas.length,15); i++){
     const m = detectarColumnas(filas[i] || []);
     if(m.cliente !== undefined && (m.atraso_dias !== undefined || m.cartera !== undefined)){ iCab = i; mapa = m; break; }
   }
   if(iCab === -1){
-    $('carga-preview').innerHTML = '<div class="err">No encontré las columnas. El archivo necesita al menos una columna <b>Cliente</b> y una de <b>Atraso</b> o <b>Cartera</b>.</div>';
+    $('carga-preview').innerHTML = '<div class="msg no">No encontré las columnas. El archivo necesita al menos una columna <b>Cliente</b> y una de <b>Atraso</b> o <b>Cartera</b>.</div>';
     return;
   }
 
@@ -1508,47 +1685,41 @@ function procesarFilas(filas, nombreArchivo, nombreHoja){
     });
   }
   if(!datos.length){
-    $('carga-preview').innerHTML = '<div class="err">El archivo no trae filas con nombre de cliente.</div>';
+    $('carga-preview').innerHTML = '<div class="msg no">El archivo no trae filas con nombre de cliente.</div>';
     return;
   }
 
   const previos = new Set(D.snapshot.map(s => s.cliente_id));
   const nuevos = new Set(datos.map(d => cid(d.cliente)));
   const entran = [...nuevos].filter(x => !previos.has(x)).length;
-  const salen  = [...previos].filter(x => !nuevos.has(x)).length;
-  const dups   = datos.length - nuevos.size;
+  const salen = [...previos].filter(x => !nuevos.has(x)).length;
+  const dups = datos.length - nuevos.size;
   const carteras = [...new Set(datos.map(d => d.cartera || 'Sin cartera'))];
 
   CARGA = { fecha_reporte: hoyStr(), filas: datos };
 
-  const encontrados = SINONIMOS.map(([campo]) => campo)
-    .filter(c => mapa[c] !== undefined)
-    .map(c => '<div class="map-row"><span>'+campoLegible(c)+'</span><span class="arrow">←</span><span style="color:var(--muted)">columna '+(mapa[c]+1)+'</span></div>').join('');
+  const detectadas = SINONIMOS.map(p => p[0]).filter(c => mapa[c] !== undefined)
+    .map(c => '<div class="map-row"><span>' + campoLegible(c) + '</span><span class="col">columna ' + (mapa[c]+1) + '</span></div>').join('');
   const faltan = ['monto','telefono'].filter(c => mapa[c] === undefined);
 
   $('carga-preview').innerHTML =
-    '<div class="card">'+
-      '<div class="card-title"><span>'+esc(nombreArchivo)+'</span><span>hoja: '+esc(nombreHoja)+'</span></div>'+
-      '<div class="grid g4" style="margin-bottom:16px">'+
-        '<div class="stat"><div class="lab">Filas</div><div class="val">'+datos.length+'</div></div>'+
-        '<div class="stat acc-terra"><div class="lab">Entran</div><div class="val">'+entran+'</div><div class="hint">nuevos en mora</div></div>'+
-        '<div class="stat acc-moss"><div class="lab">Salen</div><div class="val">'+salen+'</div><div class="hint">ya no aparecen</div></div>'+
-        '<div class="stat acc-slate"><div class="lab">Carteras</div><div class="val">'+carteras.length+'</div></div>'+
-      '</div>'+
-      (dups ? '<div class="err">Hay '+dups+' fila(s) con nombre repetido. Solo se conservará una gestión por cliente; revisá el archivo si eso no es lo esperado.</div>' : '')+
-      (faltan.length ? '<div style="background:var(--amber-soft);color:var(--amber);border:1px solid #EBD9AE;padding:9px 12px;border-radius:9px;font-size:12.5px;margin-bottom:14px">No encontré columna de <b>'+faltan.map(campoLegible).join('</b> ni de <b>')+'</b>. Se puede cargar igual, pero el monto de las promesas habrá que escribirlo a mano.</div>' : '')+
-      '<div class="card-title">Columnas detectadas</div>'+ encontrados +
-      '<div class="field" style="margin-top:16px"><label>Fecha del reporte</label><input class="inp" type="date" id="carga-fecha" value="'+hoyStr()+'"></div>'+
-      '<button class="btn btn-terra" style="width:100%" id="carga-btn" onclick="confirmarCarga()">Cargar '+datos.length+' filas</button>'+
-      '<button class="btn btn-ghost" style="width:100%;margin-top:8px" onclick="CARGA=null;document.getElementById(\'carga-preview\').innerHTML=\'\'">Cancelar</button>'+
+    '<div class="panel-card">' +
+      '<div class="pc-head"><div><h3>' + esc(nombreArchivo) + '</h3>' +
+        '<div class="pc-sub">Hoja: ' + esc(nombreHoja) + '</div></div></div>' +
+      '<div class="kpis" style="margin-bottom:14px">' +
+        kpi('i-azul','cartera','Filas', datos.length, 'con nombre de cliente') +
+        kpi('i-err','alerta','Entran', entran, 'nuevos en mora') +
+        kpi('i-ok','billete','Salen', salen, 'ya no aparecen') +
+        kpi('i-viol','equipo','Carteras', carteras.length, carteras.slice(0,2).join(', ')) +
+      '</div>' +
+      (dups ? '<div class="msg no">Hay ' + dups + ' fila(s) con nombre repetido. Solo se conservará una gestión por cliente; revisá el archivo si eso no es lo esperado.</div>' : '') +
+      (faltan.length ? '<div class="msg" style="background:var(--amber-lt);color:#7A5B12;border:1px solid #F0E2BC">No encontré columna de <b>' +
+        faltan.map(campoLegible).join('</b> ni de <b>') + '</b>. Se puede cargar igual, pero el monto de las promesas habrá que escribirlo a mano.</div>' : '') +
+      '<div class="sec-h"><h4>Columnas detectadas</h4></div>' + detectadas +
+      '<div class="fld" style="margin-top:16px"><label>Fecha del reporte</label><input type="date" id="carga-fecha" value="' + hoyStr() + '"></div>' +
+      '<button class="btn btn-b btn-full" id="carga-btn" onclick="confirmarCarga()">Cargar ' + datos.length + ' filas</button>' +
+      '<button class="btn btn-g btn-full" style="margin-top:9px" onclick="CARGA=null;document.getElementById(\'carga-preview\').innerHTML=\'\'">Cancelar</button>' +
     '</div>';
-}
-
-function campoLegible(c){
-  return ({ num_reporte:'Número', cliente:'Cliente', modalidad:'Modalidad', fecha_cuota:'Fecha de cuota',
-    atraso_dias:'Atraso en días', cartera:'Cartera', cartera_anterior:'Cartera anterior', monto:'Monto',
-    comentarios_reporte:'Comentarios', promesa_reporte:'Promesas', contactado_reporte:'Contactado',
-    telefono:'Teléfono' })[c] || c;
 }
 
 async function confirmarCarga(){
@@ -1561,21 +1732,18 @@ async function confirmarCarga(){
 
   for(let i=0; i<filas.length; i+=LOTE){
     const parte = filas.slice(i, i+LOTE);
-    const esPrimero = i === 0;
     const esUltimo = (i + LOTE) >= filas.length;
-    btn.textContent = 'Cargando ' + Math.min(i+LOTE, filas.length) + ' de ' + filas.length + '…';
+    btn.innerHTML = '<span class="sp"></span>Cargando ' + Math.min(i+LOTE, filas.length) + ' de ' + filas.length + '…';
     const r = await api('subirReporte', {
       usuario: USER.usuario, fecha_reporte: fecha, filas: parte,
-      primero: esPrimero, ultimo: esUltimo
+      primero: i === 0, ultimo: esUltimo
     });
     if(!r.ok){
       btn.disabled = false; btn.textContent = 'Reintentar carga';
-      toast(r.error, 'bad');
+      toast(r.error,'m');
       return;
     }
-    if(esUltimo){
-      toast('Reporte cargado: ' + r.insertadas + ' filas · ' + r.clientes_nuevos + ' clientes nuevos', 'good');
-    }
+    if(esUltimo) toast('Reporte cargado: ' + r.insertadas + ' filas · ' + r.clientes_nuevos + ' clientes nuevos','k');
   }
   CARGA = null;
   $('carga-preview').innerHTML = '';
@@ -1591,13 +1759,11 @@ function renderCargas(){
   });
   const fechas = Object.keys(porFecha).sort().reverse().slice(0,10);
   $('ult-cargas').innerHTML = fechas.length
-    ? fechas.map(f => '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line-2)">'+
-        '<span class="mono">'+fechaCorta(f)+'</span>'+
-        '<span>'+porFecha[f].n+' cuentas <span style="color:var(--muted)">· '+esc(porFecha[f].por||'')+'</span></span></div>').join('')
-    : '<div style="color:var(--muted)">Todavía no se ha cargado ningún reporte.</div>';
+    ? fechas.map(f => '<div class="map-row"><span>' + fechaCorta(f) + '</span>' +
+        '<span class="col">' + porFecha[f].n + ' cuentas · ' + esc(porFecha[f].por||'') + '</span></div>').join('')
+    : '<div style="color:var(--gris)">Todavía no se ha cargado ningún reporte.</div>';
 }
 
-// Arrastrar y soltar
 ['dragenter','dragover'].forEach(ev => document.addEventListener(ev, e => {
   if(VISTA !== 'cargar') return;
   e.preventDefault(); $('drop').classList.add('hot');
@@ -1605,7 +1771,7 @@ function renderCargas(){
 ['dragleave','drop'].forEach(ev => document.addEventListener(ev, e => {
   if(VISTA !== 'cargar') return;
   e.preventDefault(); $('drop').classList.remove('hot');
-  if(ev === 'drop' && e.dataTransfer.files.length) archivoElegido(e.dataTransfer.files[0]);
+  if(ev === 'drop' && e.dataTransfer && e.dataTransfer.files.length) archivoElegido(e.dataTransfer.files[0]);
 }));
 
 /* =====================================================================
@@ -1613,17 +1779,17 @@ function renderCargas(){
    ===================================================================== */
 function renderUsuarios(){
   const us = D.usuarios || [];
-  if(!us.length){ $('usr-tbl').innerHTML = '<tbody><tr><td>Sin usuarios.</td></tr></tbody>'; return; }
+  if(!us.length){ $('usr-tbl').innerHTML = '<tbody><tr><td style="border:none">' + vacio('Sin usuarios','Agregá el primero con el botón de arriba.') + '</td></tr></tbody>'; return; }
   $('usr-tbl').innerHTML =
     '<thead><tr><th>Usuario</th><th>Nombre</th><th>Rol</th><th>Carteras</th><th>Estado</th><th></th></tr></thead><tbody>' +
     us.map(u =>
-      '<tr>'+
-        '<td class="mono">'+esc(u.usuario)+'</td>'+
-        '<td><b>'+esc(u.nombre)+'</b></td>'+
-        '<td><span class="chip slate">'+esc(ROLES[u.rol] ? ROLES[u.rol].label : u.rol)+'</span></td>'+
-        '<td style="color:var(--muted)">'+esc(u.cartera||'todas')+'</td>'+
-        '<td>'+(String(u.activo).toUpperCase().indexOf('S')===0 ? '<span class="chip moss">Activo</span>' : '<span class="chip gray">Inactivo</span>')+'</td>'+
-        '<td><button class="btn btn-ghost btn-sm" onclick=\'abrirUsuario('+JSON.stringify(u).replace(/'/g,'&#39;')+')\'>Editar</button></td>'+
+      '<tr>' +
+        '<td class="nw">' + esc(u.usuario) + '</td>' +
+        '<td><b>' + esc(u.nombre) + '</b></td>' +
+        '<td><span class="tag b">' + esc(ROLES[u.rol] ? ROLES[u.rol].label : u.rol) + '</span></td>' +
+        '<td style="color:var(--gris)">' + esc(u.cartera || 'todas') + '</td>' +
+        '<td>' + (String(u.activo).toUpperCase().indexOf('S')===0 ? '<span class="tag k">Activo</span>' : '<span class="tag">Inactivo</span>') + '</td>' +
+        '<td class="nw"><button class="btn btn-g btn-sm" onclick=\'abrirUsuario(' + JSON.stringify(u).replace(/'/g,'&#39;') + ')\'>Editar</button></td>' +
       '</tr>').join('') + '</tbody>';
 }
 
@@ -1636,10 +1802,10 @@ function abrirUsuario(u){
   $('mu-nom').value = u ? u.nombre : '';
   $('mu-pin').value = '';
   $('mu-pin').placeholder = u ? 'Dejalo vacío para no cambiarlo' : 'Ej. 4821';
-  $('mu-rol').value = u ? (u.rol||'gestor') : 'gestor';
-  $('mu-cart').value = u ? (u.cartera||'') : '';
+  $('mu-rol').value = u ? (u.rol || 'gestor') : 'gestor';
+  $('mu-cart').value = u ? (u.cartera || '') : '';
   $('mu-act').value = u ? (String(u.activo).toUpperCase().indexOf('S')===0 ? 'SI' : 'NO') : 'SI';
-  $('mu-del').style.display = u ? 'block' : 'none';
+  $('mu-del').style.display = u ? 'flex' : 'none';
   $('ov-usuario').classList.add('on');
 }
 
@@ -1652,25 +1818,23 @@ async function guardarUsuario(){
     cartera: $('mu-cart').value.trim(),
     activo: $('mu-act').value
   };
-  if(!datos.usuario){ toast('El usuario necesita un nombre de acceso', 'bad'); return; }
-  if(!USR_EDIT && !datos.pin){ toast('Un usuario nuevo necesita un PIN', 'bad'); return; }
+  if(!datos.usuario){ toast('El usuario necesita un nombre de acceso','m'); return; }
+  if(!USR_EDIT && !datos.pin){ toast('Un usuario nuevo necesita un PIN','m'); return; }
   const r = await api('guardarUsuario', { usuario: USER.usuario, datos });
-  if(!r.ok){ toast(r.error, 'bad'); return; }
-  cerrar('ov-usuario');
-  toast(r.creado ? 'Usuario creado' : 'Usuario actualizado', 'good');
-  await recargar();
-  ir('usuarios');
+  if(!r.ok){ toast(r.error,'m'); return; }
+  cerrarModal('ov-usuario');
+  toast(r.creado ? 'Usuario creado' : 'Usuario actualizado','k');
+  await recargar(); ir('usuarios');
 }
 
 async function eliminarUsuario(){
   if(!USR_EDIT) return;
   if(!confirm('¿Eliminar a ' + USR_EDIT.nombre + '? Su bitácora se conserva.')) return;
   const r = await api('eliminarUsuario', { usuario: USER.usuario, destino: USR_EDIT.usuario });
-  if(!r.ok){ toast(r.error, 'bad'); return; }
-  cerrar('ov-usuario');
-  toast('Usuario eliminado', 'good');
-  await recargar();
-  ir('usuarios');
+  if(!r.ok){ toast(r.error,'m'); return; }
+  cerrarModal('ov-usuario');
+  toast('Usuario eliminado','k');
+  await recargar(); ir('usuarios');
 }
 
 /* =====================================================================
@@ -1679,16 +1843,18 @@ async function eliminarUsuario(){
 document.addEventListener('keydown', e => {
   if(e.key === 'Escape'){
     if($('ov-cliente').classList.contains('on')) cerrarCliente();
-    else document.querySelectorAll('.overlay.on').forEach(o => o.classList.remove('on'));
+    else document.querySelectorAll('.modal.on').forEach(o => o.classList.remove('on'));
   }
 });
 $('l-pin').addEventListener('keydown', e => { if(e.key === 'Enter') entrar(); });
 $('l-user').addEventListener('keydown', e => { if(e.key === 'Enter') $('l-pin').focus(); });
+window.addEventListener('resize', () => {
+  if(window.innerWidth > 820) $('scrim').classList.remove('on');
+});
 
 (function arrancar(){
-  const hoy = hoyStr();
   const fb = $('fb-desde'); if(fb) fb.value = haceDias(14);
-  const fh = $('fb-hasta'); if(fh) fh.value = hoy;
+  const fh = $('fb-hasta'); if(fh) fh.value = hoyStr();
   let s = null;
   try{ s = JSON.parse(localStorage.getItem('mora_sesion') || 'null'); }catch(e){}
   if(s && s.usuario){ USER = s; iniciar(); }
