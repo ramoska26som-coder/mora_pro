@@ -192,6 +192,26 @@
   .vacio .vt{font-family:'Poppins';font-weight:600;font-size:15.5px;color:var(--azul-tinta);margin-bottom:5px}
   .vacio p{font-size:13.5px;max-width:400px;margin:0 auto}
 
+  .c-saldo{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:10px;
+    padding-top:10px;border-top:1px solid var(--linea)}
+  .cs-monto{font-family:'Poppins';font-weight:800;font-size:19px;color:var(--azul-tinta);line-height:1}
+  .cs-det{font-size:11.5px;color:var(--gris)}
+  .saldo-caja{background:linear-gradient(135deg,var(--azul),var(--azul-oscuro));color:#fff;
+    border-radius:14px;padding:16px 18px;position:relative;overflow:hidden}
+  .saldo-caja::after{content:"";position:absolute;right:-50px;top:-50px;width:150px;height:150px;
+    background:radial-gradient(circle,rgba(255,212,0,.3),transparent 70%);border-radius:50%}
+  .saldo-caja .sl{font-family:'Poppins';font-weight:700;font-size:10.5px;letter-spacing:1.3px;
+    text-transform:uppercase;opacity:.85;position:relative}
+  .saldo-caja .sv{font-family:'Poppins';font-weight:800;font-size:30px;line-height:1.1;margin-top:4px;position:relative}
+  .saldo-caja .sd{font-size:12px;opacity:.9;margin-top:5px;position:relative}
+  .saldo-tri{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--linea);
+    border:1px solid var(--linea);border-radius:12px;overflow:hidden;margin-top:12px}
+  .saldo-tri div{background:#fff;padding:10px 12px}
+  .saldo-tri .t{font-size:10.5px;color:var(--gris);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+  .saldo-tri .v{font-family:'Poppins';font-weight:700;font-size:14px;margin-top:2px}
+  td.q-vieja{border-left:3px solid var(--error)}
+  tr.q-res td{color:var(--gris)}
+
   /* ===== PROMESAS ===== */
   .prom{display:grid;grid-template-columns:66px 1fr auto;gap:14px;align-items:center;background:#fff;
     border:1px solid var(--linea);border-left:5px solid var(--azul);border-radius:16px;padding:14px 16px;
@@ -315,6 +335,27 @@
   .map-row .col{color:var(--gris);font-family:'Poppins';font-weight:600;font-size:12px}
   .pasos{padding-left:18px;font-size:13px;color:var(--gris);display:flex;flex-direction:column;gap:9px}
   .pasos b{color:var(--azul-tinta);font-weight:600}
+
+  /* ===== WHATSAPP ===== */
+  .wa-burbuja{background:#E7FFDB;border:1px solid #C9EFB6;border-radius:14px 14px 14px 4px;
+    padding:12px 14px;font-size:13.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word;
+    color:#0F2E12;position:relative}
+  .wa-burbuja.vacia{background:var(--fondo);border-color:var(--linea);color:var(--gris);border-radius:14px}
+  .wa-burbuja .falta{background:#FFE1E1;color:var(--error);border-radius:4px;padding:0 3px;font-weight:600}
+  .plt{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:13px 15px;margin-bottom:9px;
+    cursor:pointer;transition:border-color .15s;box-shadow:var(--sombra-sm)}
+  .plt:hover{border-color:var(--azul)}
+  .plt.on{border-color:var(--azul);background:var(--cielo)}
+  .plt-n{font-family:'Poppins';font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px}
+  .plt-t{font-size:12.5px;color:var(--gris);margin-top:5px;line-height:1.45;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .plt.oculta{opacity:.55}
+  .var-fila{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--linea);font-size:12.5px;align-items:baseline}
+  .var-fila:last-child{border-bottom:none}
+  .var-fila code{font-family:ui-monospace,monospace;font-size:12px;background:var(--cielo);color:var(--azul);
+    padding:2px 7px;border-radius:6px;font-weight:600;white-space:nowrap}
+  .var-fila .d{color:var(--gris);text-align:right}
+  .opt-g button.var{min-width:0;font-family:ui-monospace,monospace;font-size:12px;padding:7px 11px}
 
   /* ===== AVISOS ===== */
   #avisos{position:fixed;top:14px;right:14px;z-index:400;display:flex;flex-direction:column;
@@ -458,8 +499,8 @@
 
           <div class="dash-row dash-2b">
             <div class="panel-card">
-              <h3>Mora por cartera</h3>
-              <div class="pc-sub">Cuentas del reporte de hoy</div>
+              <h3>Saldo por cartera</h3>
+              <div class="pc-sub">Lempiras en mora y número de clientes</div>
               <div id="por-cartera"></div>
             </div>
             <div class="panel-card">
@@ -489,6 +530,7 @@
             <select id="f-ord" onchange="renderGestion()">
               <option value="prioridad">Prioridad</option>
               <option value="atraso">Mayor atraso</option>
+              <option value="saldo">Mayor saldo</option>
               <option value="nombre">Nombre A–Z</option>
               <option value="cartera">Cartera</option>
             </select>
@@ -570,6 +612,22 @@
           </div>
         </section>
 
+        <!-- ===== PLANTILLAS ===== -->
+        <section id="v-plantillas" class="vista">
+          <p class="sub-t">Mensajes de WhatsApp que los gestores usan a diario</p>
+          <div class="dash-row dash-2">
+            <div>
+              <div class="filtros"><button class="btn btn-b btn-sm" onclick="abrirPlantilla(null)">Nueva plantilla</button></div>
+              <div id="plt-list"></div>
+            </div>
+            <div class="panel-card">
+              <h3>Variables disponibles</h3>
+              <div class="pc-sub">Escribilas dentro del mensaje y se reemplazan solas al enviar</div>
+              <div id="plt-vars"></div>
+            </div>
+          </div>
+        </section>
+
         <!-- ===== USUARIOS ===== -->
         <section id="v-usuarios" class="vista">
           <p class="sub-t">Gestores, supervisores y gerentes</p>
@@ -595,12 +653,26 @@
       <div class="modal-in dos">
         <div class="modal-col">
           <div class="sec">
-            <div class="sec-h"><h4>Contacto</h4></div>
-            <div class="fld"><label>Teléfono</label><input id="mc-tel" inputmode="tel" placeholder="9999-9999"></div>
+            <div class="sec-h"><h4>Saldo del cliente</h4><span class="der" id="mc-cuotas-n"></span></div>
+            <div class="saldo-caja">
+              <div class="sl">Saldo total en mora</div>
+              <div class="sv" id="mc-saldo">L 0.00</div>
+              <div class="sd" id="mc-saldo-det">—</div>
+            </div>
+            <div class="saldo-tri">
+              <div><div class="t">Capital</div><div class="v" id="mc-capital">—</div></div>
+              <div><div class="t">Interés</div><div class="v" id="mc-interes">—</div></div>
+              <div><div class="t">Cuota vieja</div><div class="v" id="mc-vieja">—</div></div>
+            </div>
+            <div class="fld" style="margin-top:14px"><label>Teléfono</label><input id="mc-tel" inputmode="tel" placeholder="9999-9999"></div>
             <div class="g2">
               <button class="btn btn-g" onclick="llamar()">Llamar</button>
-              <button class="btn btn-g" onclick="whatsapp()">WhatsApp</button>
+              <button class="btn btn-k" onclick="whatsapp()">WhatsApp</button>
             </div>
+          </div>
+          <div class="sec">
+            <div class="sec-h"><h4>Cuotas pendientes</h4><span class="der" id="mc-mod"></span></div>
+            <div class="tw"><table id="mc-cuotas"></table></div>
           </div>
           <div class="sec">
             <div class="sec-h"><h4>Registrar gestión</h4></div>
@@ -632,6 +704,75 @@
     <div class="modal-p">
       <button class="btn btn-g" onclick="cerrarCliente()" style="max-width:140px">Cancelar</button>
       <button class="btn btn-b" id="mc-guardar" onclick="guardarGestion()">Guardar gestión</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MENSAJE DE WHATSAPP ================= -->
+<div class="modal" id="ov-wa">
+  <div class="modal-b">
+    <div class="modal-h">
+      <button class="x" onclick="cerrarModal('ov-wa')">✕</button>
+      <div class="mh-t"><h3>Mensaje de WhatsApp</h3><div class="f" id="wa-sub">—</div></div>
+    </div>
+    <div class="modal-s">
+      <div class="modal-in dos">
+        <div class="modal-col">
+          <div class="sec">
+            <div class="sec-h"><h4>Elegí una plantilla</h4></div>
+            <div id="wa-plantillas"></div>
+          </div>
+          <div class="sec">
+            <div class="sec-h"><h4>Variables</h4><span class="der">tocá para insertar</span></div>
+            <div class="opt-g" id="wa-vars"></div>
+          </div>
+        </div>
+        <div class="modal-col">
+          <div class="sec">
+            <div class="sec-h"><h4>Mensaje</h4><span class="der" id="wa-cuenta">0</span></div>
+            <textarea id="wa-texto" style="min-height:150px" oninput="previsualizarWA()" placeholder="Escribí el mensaje o elegí una plantilla…"></textarea>
+            <div class="sec-h" style="margin-top:16px"><h4>Así lo recibe el cliente</h4></div>
+            <div class="wa-burbuja" id="wa-preview">—</div>
+            <label class="switch" style="margin-top:14px">
+              <input type="checkbox" id="wa-registrar" checked>
+              <span>Registrar la gestión al enviar</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-p">
+      <button class="btn btn-g" onclick="guardarComoPlantilla()" id="wa-guardar-plt" style="max-width:190px">Guardar como plantilla</button>
+      <button class="btn btn-k" onclick="enviarWA()">Enviar por WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= EDITAR PLANTILLA ================= -->
+<div class="modal chico" id="ov-plantilla">
+  <div class="modal-b">
+    <div class="modal-h">
+      <button class="x" onclick="cerrarModal('ov-plantilla')">✕</button>
+      <div class="mh-t"><h3 id="plt-titulo">Plantilla</h3><div class="f">Usá variables como {nombre} o {atraso}</div></div>
+    </div>
+    <div class="modal-s">
+      <div class="modal-in">
+        <div class="sec">
+          <div class="fld"><label>Nombre de la plantilla <small>solo lo ven los gestores al elegirla</small></label><input id="plt-nom" placeholder="Ej. Recordatorio amable"></div>
+          <div class="fld"><label>Mensaje</label><textarea id="plt-txt" style="min-height:130px" oninput="previsualizarPlantilla()"></textarea></div>
+          <div class="fld">
+            <label>Insertar variable</label>
+            <div class="opt-g" id="plt-vars-btn"></div>
+          </div>
+          <div class="fld">
+            <label>Vista previa <small>con un cliente de ejemplo</small></label>
+            <div class="wa-burbuja" id="plt-preview">—</div>
+          </div>
+          <div class="fld"><label>Estado</label><select id="plt-act"><option value="SI">Activa</option><option value="NO">Oculta</option></select></div>
+          <button class="btn btn-b btn-full" onclick="guardarPlantilla()">Guardar plantilla</button>
+          <button class="btn btn-g btn-full" style="margin-top:9px" id="plt-del" onclick="eliminarPlantilla()">Eliminar plantilla</button>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -686,7 +827,7 @@
    CONTROL DE MORA · MÁS PISTO
    Pegá abajo la URL del despliegue de Apps Script (termina en /exec)
    ===================================================================== */
-const API_URL = 'https://script.google.com/macros/s/AKfycbxduGGy41kNhCQT5Mc-WHTkANWNRJghGmtS57GiTxTzyTDrOxgxWIl5YiBIUSiRU4VP/exec';
+const API_URL = 'PEGA_AQUI_LA_URL_DE_TU_APPS_SCRIPT';
 
 const ICO = {
   panel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
@@ -700,6 +841,7 @@ const ICO = {
   telefono:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
   reloj:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
   billete:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><line x1="6" y1="12" x2="6.01" y2="12"/><line x1="18" y1="12" x2="18.01" y2="12"/></svg>',
+  mensaje:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
   vacio:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="13" y2="14"/></svg>'
 };
 
@@ -712,8 +854,8 @@ const TRAMOS = [
 ];
 
 const ROLES = {
-  gerente:    { label:'Gerente',    vistas:['dashboard','gestion','promesas','bitacora','equipo','cargar','usuarios'] },
-  supervisor: { label:'Supervisor', vistas:['dashboard','gestion','promesas','bitacora','equipo','cargar'] },
+  gerente:    { label:'Gerente',    vistas:['dashboard','gestion','promesas','bitacora','equipo','cargar','plantillas','usuarios'] },
+  supervisor: { label:'Supervisor', vistas:['dashboard','gestion','promesas','bitacora','equipo','cargar','plantillas'] },
   gestor:     { label:'Gestor',     vistas:['dashboard','gestion','promesas','bitacora'] }
 };
 
@@ -724,13 +866,14 @@ const VISTAS = {
   bitacora: { nom:'Bitácora', ico:'bitacora' },
   equipo:   { nom:'Equipo',   ico:'equipo'   },
   cargar:   { nom:'Cargar',   ico:'cargar'   },
+  plantillas:{nom:'Plantillas',ico:'mensaje' },
   usuarios: { nom:'Usuarios', ico:'usuarios' }
 };
 
-const ADMIN = ['cargar','usuarios'];
+const ADMIN = ['cargar','plantillas','usuarios'];
 
 let USER = null;
-let D = { snapshot:[], gestiones:[], promesas:[], clientes:[], historial:[], config:{}, usuarios:[] };
+let D = { snapshot:[], gestiones:[], promesas:[], clientes:[], historial:[], config:{}, usuarios:[], plantillas:[] };
 let CLIENTES = [];
 let VISTA = 'dashboard';
 let MC = null, TIMER = null, T0 = 0;
@@ -923,8 +1066,9 @@ function ir(v){
   if(v === 'promesas')  renderPromesas();
   if(v === 'bitacora')  renderBitacora();
   if(v === 'equipo')    renderEquipo();
-  if(v === 'cargar')    renderCargas();
-  if(v === 'usuarios')  renderUsuarios();
+  if(v === 'cargar')     renderCargas();
+  if(v === 'plantillas') renderPlantillas();
+  if(v === 'usuarios')   renderUsuarios();
 }
 
 async function recargar(primeraVez){
@@ -933,7 +1077,7 @@ async function recargar(primeraVez){
   D = {
     snapshot: r.snapshot||[], gestiones: r.gestiones||[], promesas: r.promesas||[],
     clientes: r.clientes||[], historial: r.historial||[], config: r.config||{},
-    usuarios: r.usuarios||[]
+    usuarios: r.usuarios||[], plantillas: r.plantillas||[]
   };
   D.fecha_reporte = r.fecha_reporte || '';
   enriquecer();
@@ -946,8 +1090,16 @@ async function recargar(primeraVez){
 }
 
 /* ---------------- enriquecimiento ---------------- */
+/**
+ * El reporte viene a nivel CUOTA: un cliente con 6 cuotas pendientes trae 6 filas.
+ * Acá se agrupan por cliente y se calcula el saldo sumando el Balance de cada
+ * cuota. Nunca se usa Capital+Interés: en el archivo real 142 de 300 filas
+ * traen un Balance menor por abonos parciales.
+ */
 function enriquecer(){
   const hoy = hoyStr();
+  const umbral = D.config.umbral_residual === undefined ? 1 : num(D.config.umbral_residual);
+
   const porCliente = {};
   D.gestiones.forEach(g => (porCliente[g.cliente_id] = porCliente[g.cliente_id] || []).push(g));
   Object.keys(porCliente).forEach(k =>
@@ -959,19 +1111,49 @@ function enriquecer(){
   const reg = {};
   D.clientes.forEach(c => { reg[c.cliente_id] = c; });
 
-  CLIENTES = D.snapshot.map(s => {
-    const gs = porCliente[s.cliente_id] || [];
-    const ps = (promPorCliente[s.cliente_id] || []).filter(p => (p.estado||'').toLowerCase() === 'pendiente');
-    const r = reg[s.cliente_id] || {};
-    const hoyGs = gs.filter(g => g.fecha === hoy);
-    const atraso = num(s.atraso_dias);
+  // Agrupar las cuotas del snapshot por cliente
+  const grupos = {};
+  D.snapshot.forEach(f => {
+    const id = f.cliente_id;
+    if(!grupos[id]) grupos[id] = { id, nombre: f.cliente, cartera: f.cartera || 'Sin cartera', cuotas: [] };
+    grupos[id].cuotas.push({
+      num: f.num_reporte,
+      fecha: f.fecha_cuota,
+      capital: num(f.capital),
+      interes: num(f.interes),
+      balance: num(f.balance),
+      atraso: num(f.atraso_dias),
+      modalidad: f.modalidad
+    });
+    if(f.cartera) grupos[id].cartera = f.cartera;
+  });
+
+  CLIENTES = Object.keys(grupos).map(id => {
+    const g = grupos[id];
+    g.cuotas.sort((a,b)=> String(a.fecha).localeCompare(String(b.fecha)));
+
+    const saldo   = g.cuotas.reduce((s,q)=> s + q.balance, 0);
+    const capital = g.cuotas.reduce((s,q)=> s + q.capital, 0);
+    const interes = g.cuotas.reduce((s,q)=> s + q.interes, 0);
+    const atraso  = g.cuotas.reduce((m,q)=> Math.max(m, q.atraso), 0);   // la cuota más vieja
+    const modalidades = [...new Set(g.cuotas.map(q=>q.modalidad).filter(Boolean))];
+
+    const gs = porCliente[id] || [];
+    const ps = (promPorCliente[id] || []).filter(p => (p.estado||'').toLowerCase() === 'pendiente');
+    const r  = reg[id] || {};
+    const hoyGs = gs.filter(x => x.fecha === hoy);
+
     return {
-      id: s.cliente_id, nombre: s.cliente, modalidad: s.modalidad,
-      fecha_cuota: s.fecha_cuota, atraso: atraso, tramo: tramoDe(atraso),
-      cartera: s.cartera || 'Sin cartera', cartera_anterior: s.cartera_anterior,
-      monto: num(s.monto),
-      comentario_reporte: s.comentarios_reporte, promesa_reporte: s.promesa_reporte,
-      contactado_reporte: s.contactado_reporte,
+      id, nombre: g.nombre, cartera: g.cartera,
+      cuotas: g.cuotas,
+      nCuotas: g.cuotas.length,
+      saldo, capital, interes,
+      cuotaVieja: g.cuotas[0] ? g.cuotas[0].fecha : '',
+      cuotaNueva: g.cuotas.length ? g.cuotas[g.cuotas.length-1].fecha : '',
+      modalidad: modalidades.join(' · '),
+      modalidades,
+      atraso, tramo: tramoDe(atraso),
+      residual: saldo < umbral,
       telefono: r.telefono || '', apariciones: num(r.apariciones),
       gestiones: gs, gestionadoHoy: hoyGs.length > 0, gestionesHoy: hoyGs.length,
       ultima: gs[0] || null,
@@ -983,12 +1165,17 @@ function enriquecer(){
   CLIENTES.forEach(c => c.prioridad = puntajePrioridad(c));
 }
 
+/** Clientes cobrables: excluye los de saldo residual. */
+function activos(){ return CLIENTES.filter(c => !c.residual); }
+
 function puntajePrioridad(c){
-  let s = Math.min(c.atraso, 180) / 180 * 45;
+  let s = Math.min(c.atraso, 180) / 180 * 40;
+  s += Math.min(c.saldo, 20000) / 20000 * 25;      // saldo grande = cobrar primero
   if(!c.ultima) s += 45; else s += Math.min(c.diasSinGestion, 30);
   if(c.promVencida) s += 35;
   if(c.gestionadoHoy) s -= 200;
   if(c.promVigente) s -= 25;
+  if(c.residual) s -= 500;
   return s;
 }
 
@@ -1048,29 +1235,36 @@ function renderDashboard(){
     USER.nombre.split(' ')[0] + '. ' +
     (D.fecha_reporte ? 'Reporte del ' + fechaLarga(D.fecha_reporte) + '.' : 'Todavía no se ha cargado ningún reporte.');
 
+  const act = activos();
   const gestHoy = D.gestiones.filter(g => g.fecha === hoy);
   const miasHoy = gestHoy.filter(g => g.gestor === USER.usuario);
-  const sinTocar = CLIENTES.filter(c => !c.gestionadoHoy).length;
+  const sinTocar = act.filter(c => !c.gestionadoHoy);
   const promAct = D.promesas.filter(p => (p.estado||'').toLowerCase()==='pendiente' && p.fecha_promesa >= hoy);
   const meta = num(D.config.meta_gestiones_dia) || 0;
-  const prom = CLIENTES.length ? Math.round(CLIENTES.reduce((s,c)=>s+c.atraso,0)/CLIENTES.length) : 0;
+  const saldoTotal = act.reduce((s,c)=> s + c.saldo, 0);
+  const nCuotas = act.reduce((s,c)=> s + c.nCuotas, 0);
+  const prom = act.length ? Math.round(act.reduce((s,c)=>s+c.atraso,0)/act.length) : 0;
 
   $('dash-kpis').innerHTML =
-    kpi('i-err','alerta','En mora', CLIENTES.length,
-        CLIENTES.length ? 'atraso promedio de ' + prom + ' días' : 'sin reporte cargado') +
+    kpi('i-err','billete','Saldo en mora', L(saldoTotal),
+        act.length + ' clientes · ' + nCuotas + ' cuotas') +
+    kpi('i-amber','alerta','Atraso promedio', prom + ' d',
+        act.length ? 'la más vieja: ' + act.reduce((m,c)=>Math.max(m,c.atraso),0) + ' días' : 'sin reporte cargado') +
     kpi('i-azul','telefono','Gestionados hoy', USER.rol==='gestor' ? miasHoy.length : gestHoy.length,
         USER.rol==='gestor'
           ? (meta ? 'meta del día: ' + meta : 'gestiones tuyas hoy')
           : miasHoy.length + ' tuyas · ' + new Set(gestHoy.map(g=>g.gestor)).size + ' gestores activos') +
-    kpi('i-amber','reloj','Sin tocar', sinTocar, 'nadie los ha contactado hoy') +
-    kpi('i-ok','billete','Promesas vigentes', promAct.length,
+    kpi('i-ok','promesas','Sin tocar hoy', sinTocar.length,
+        L(sinTocar.reduce((s,c)=>s+c.saldo,0)) + ' sin gestionar') +
+    kpi('i-viol','reloj','Promesas vigentes', promAct.length,
         L(promAct.reduce((s,p)=>s+num(p.monto),0)) + ' prometidos');
 
   // Termómetro
   const cuenta = TRAMOS.map(()=>0);
-  CLIENTES.forEach(c => cuenta[c.tramo]++);
-  const total = CLIENTES.length || 1;
-  $('termo-total').textContent = CLIENTES.length + ' cuentas';
+  const saldoTramo = TRAMOS.map(()=>0);
+  act.forEach(c => { cuenta[c.tramo]++; saldoTramo[c.tramo] += c.saldo; });
+  const total = act.length || 1;
+  $('termo-total').textContent = act.length + ' clientes · ' + L(saldoTotal);
   $('termo').innerHTML = TRAMOS.map((t,i) => {
     if(!cuenta[i]) return '';
     return '<div class="termo-seg" style="flex:' + cuenta[i] + ' 1 0;background:' + t.color + '" title="' + t.label + '">' +
@@ -1078,7 +1272,8 @@ function renderDashboard(){
       '<div class="tl">' + t.corto + ' · ' + (cuenta[i]/total*100).toFixed(0) + '%</div></div>';
   }).join('') || '<div class="termo-seg" style="flex:1;color:var(--gris)"><div class="tl">Sin datos</div></div>';
   $('termo-leg').innerHTML = TRAMOS.map((t,i) =>
-    '<span><i style="background:' + t.color + '"></i>' + t.label + ' — ' + cuenta[i] + '</span>').join('');
+    '<span><i style="background:' + t.color + '"></i>' + t.label + ' — ' + cuenta[i] +
+    ' · ' + L(saldoTramo[i]) + '</span>').join('');
 
   const desde = RANGO_DASH === 'hoy' ? hoy : haceDias(parseInt(RANGO_DASH,10));
   const gs = D.gestiones.filter(g => g.fecha >= desde);
@@ -1087,7 +1282,7 @@ function renderDashboard(){
   barras('por-gestor',    agrupar(gs, g => g.gestor_nombre || g.gestor), 'Nadie ha registrado gestiones en este período.');
   barras('por-resultado', agrupar(gs, g => g.resultado || 'Sin resultado'), 'Sin resultados registrados.');
   barras('por-canal',     agrupar(gs, g => g.canal || 'Sin canal'), 'Sin canales registrados.');
-  barras('por-cartera',   agrupar(CLIENTES, c => c.cartera), 'No hay cuentas en el reporte.');
+  barrasMonto('por-cartera', act, 'No hay cuentas en el reporte.');
 }
 
 function agrupar(arr, fn){
@@ -1107,6 +1302,27 @@ function barras(id, datos, textoVacio){
     '</div>').join('');
 }
 
+/** Barras de saldo por cartera, en Lempiras. */
+function barrasMonto(id, clientes, textoVacio){
+  const m = {};
+  clientes.forEach(c => {
+    const k = c.cartera || '—';
+    if(!m[k]) m[k] = { saldo:0, n:0 };
+    m[k].saldo += c.saldo; m[k].n++;
+  });
+  const datos = Object.keys(m).map(k => ({ k, saldo:m[k].saldo, n:m[k].n }))
+    .sort((a,b)=> b.saldo - a.saldo);
+  const el = $(id); if(!el) return;
+  if(!datos.length){ el.innerHTML = '<div style="color:var(--gris);font-size:12.5px;padding:6px 0">' + textoVacio + '</div>'; return; }
+  const max = datos[0].saldo || 1;
+  el.innerHTML = datos.map(d =>
+    '<div class="hbar">' +
+      '<div class="hbar-top"><span class="l">' + esc(d.k) + ' <span style="color:var(--gris)">· ' + d.n + '</span></span>' +
+        '<span class="v">' + L(d.saldo) + '</span></div>' +
+      '<div class="hbar-track"><div class="hbar-fill" style="width:' + (d.saldo/max*100) + '%"></div></div>' +
+    '</div>').join('');
+}
+
 /* =====================================================================
    CARTERA EN MORA
    ===================================================================== */
@@ -1122,6 +1338,7 @@ function clientesFiltrados(){
   const tramo = $('f-tramo').value, ord = $('f-ord').value;
 
   let lista = CLIENTES.filter(c => {
+    if(FILTRO_EST === 'resid' ? !c.residual : c.residual) return false;
     if(txt && normNombre(c.nombre).indexOf(txt) === -1) return false;
     if(cart && c.cartera !== cart) return false;
     if(mod && c.modalidad !== mod) return false;
@@ -1136,28 +1353,34 @@ function clientesFiltrados(){
 
   if(ord === 'prioridad') lista.sort((a,b)=> b.prioridad - a.prioridad);
   if(ord === 'atraso')    lista.sort((a,b)=> b.atraso - a.atraso);
+  if(ord === 'saldo')     lista.sort((a,b)=> b.saldo - a.saldo);
   if(ord === 'nombre')    lista.sort((a,b)=> a.nombre.localeCompare(b.nombre,'es'));
   if(ord === 'cartera')   lista.sort((a,b)=> (a.cartera+a.nombre).localeCompare(b.cartera+b.nombre,'es'));
   return lista;
 }
 
 function renderGestion(){
+  const act = activos();
+  const resid = CLIENTES.filter(c=>c.residual).length;
   $('chips-est').innerHTML =
-    chipEstado('',      'Todas',            CLIENTES.length) +
-    chipEstado('sin',   'Sin gestionar hoy',CLIENTES.filter(c=>!c.gestionadoHoy).length) +
-    chipEstado('con',   'Gestionados hoy',  CLIENTES.filter(c=>c.gestionadoHoy).length) +
-    chipEstado('prom',  'Con promesa',      CLIENTES.filter(c=>c.promVigente).length) +
-    chipEstado('venc',  'Promesa vencida',  CLIENTES.filter(c=>c.promVencida).length) +
-    chipEstado('nunca', 'Nunca gestionados',CLIENTES.filter(c=>!c.gestiones.length).length);
+    chipEstado('',      'Todas',            act.length) +
+    chipEstado('sin',   'Sin gestionar hoy',act.filter(c=>!c.gestionadoHoy).length) +
+    chipEstado('con',   'Gestionados hoy',  act.filter(c=>c.gestionadoHoy).length) +
+    chipEstado('prom',  'Con promesa',      act.filter(c=>c.promVigente).length) +
+    chipEstado('venc',  'Promesa vencida',  act.filter(c=>c.promVencida).length) +
+    chipEstado('nunca', 'Nunca gestionados',act.filter(c=>!c.gestiones.length).length) +
+    (resid ? chipEstado('resid','Saldo residual', resid) : '');
 
   const lista = clientesFiltrados();
-  const hechos = CLIENTES.filter(c=>c.gestionadoHoy).length;
+  const hechos = act.filter(c=>c.gestionadoHoy).length;
   $('gestion-sub').textContent = D.fecha_reporte ? 'Reporte del ' + fechaLarga(D.fecha_reporte) : 'Sin reporte cargado';
-  $('gestion-count').textContent = lista.length + ' de ' + CLIENTES.length + ' cuentas · ' +
-    hechos + ' gestionadas hoy (' + (CLIENTES.length ? Math.round(hechos/CLIENTES.length*100) : 0) + '%)';
+  $('gestion-count').textContent = lista.length + ' clientes · ' +
+    L(lista.reduce((s,c)=>s+c.saldo,0)) + ' en saldo · ' +
+    lista.reduce((s,c)=>s+c.nCuotas,0) + ' cuotas · ' +
+    hechos + ' gestionados hoy (' + (act.length ? Math.round(hechos/act.length*100) : 0) + '%)';
 
   if(!lista.length){
-    $('cli-list').innerHTML = CLIENTES.length
+    $('cli-list').innerHTML = act.length
       ? vacio('Nada con esos filtros','Cambiá los filtros de arriba para ver otras cuentas.')
       : vacio('Todavía no hay reporte','Pedile al supervisor que cargue el reporte del día desde la pestaña Cargar.');
     return;
@@ -1166,12 +1389,12 @@ function renderGestion(){
   $('cli-list').innerHTML = lista.slice(0,400).map(c => {
     const t = TRAMOS[c.tramo];
     let tags = '';
+    if(c.residual)           tags += '<span class="tag v">Saldo residual</span>';
     if(c.gestionadoHoy)      tags += '<span class="tag k">Gestionado hoy</span>';
     if(c.promVencida)        tags += '<span class="tag m">Promesa vencida</span>';
     else if(c.promVigente)   tags += '<span class="tag y">Promete ' + fechaCorta(c.promVigente.fecha_promesa) + ' · ' + L(c.promVigente.monto) + '</span>';
     if(!c.gestiones.length)  tags += '<span class="tag">Nunca gestionado</span>';
     if(c.apariciones > 2)    tags += '<span class="tag v">' + c.apariciones + 'ª vez en mora</span>';
-    if(c.monto)              tags += '<span class="tag b">' + L(c.monto) + '</span>';
 
     const ult = c.ultima
       ? 'Último contacto: ' + fechaCorta(c.ultima.fecha) + ' · ' + esc(c.ultima.resultado || c.ultima.canal) + ' · ' + esc(c.ultima.gestor_nombre || c.ultima.gestor)
@@ -1181,11 +1404,14 @@ function renderGestion(){
       '<div class="c-top">' +
         '<div style="min-width:0">' +
           '<div class="c-nom">' + esc(c.nombre) + '</div>' +
-          '<div class="c-sub">' + esc(c.cartera) +
-            (c.modalidad ? ' · ' + esc(c.modalidad) : '') +
-            (c.fecha_cuota ? ' · cuota ' + fechaCorta(c.fecha_cuota) : '') + '</div>' +
+          '<div class="c-sub">' + esc(c.cartera) + (c.modalidad ? ' · ' + esc(c.modalidad) : '') + '</div>' +
         '</div>' +
         '<div class="c-dias"><div class="n" style="color:' + t.color + '">' + c.atraso + '</div><div class="l">días</div></div>' +
+      '</div>' +
+      '<div class="c-saldo">' +
+        '<div class="cs-monto">' + L(c.saldo) + '</div>' +
+        '<div class="cs-det">' + c.nCuotas + (c.nCuotas === 1 ? ' cuota pendiente' : ' cuotas pendientes') +
+          (c.cuotaVieja ? ' · desde ' + fechaCorta(c.cuotaVieja) : '') + '</div>' +
       '</div>' +
       (tags ? '<div class="c-meta">' + tags + '</div>' : '') +
       '<div class="c-ult">' + esc(ult) + '</div>' +
@@ -1213,7 +1439,18 @@ function abrirCliente(id){
   const t = TRAMOS[MC.tramo];
   $('mc-nombre').textContent = MC.nombre;
   $('mc-sub').innerHTML = '<b style="color:' + t.color + '">' + MC.atraso + ' días de atraso</b> · ' +
-    esc(MC.cartera) + (MC.modalidad ? ' · ' + esc(MC.modalidad) : '') + (MC.monto ? ' · ' + L(MC.monto) : '');
+    esc(MC.cartera) + ' · ' + MC.nCuotas + (MC.nCuotas === 1 ? ' cuota' : ' cuotas') +
+    (MC.residual ? ' · <b style="color:#7C5CE0">saldo residual</b>' : '');
+
+  $('mc-saldo').textContent = L(MC.saldo);
+  $('mc-saldo-det').textContent = MC.nCuotas + (MC.nCuotas === 1 ? ' cuota pendiente' : ' cuotas pendientes') +
+    (MC.cuotaVieja ? ' · la más vieja del ' + fechaCorta(MC.cuotaVieja) : '');
+  $('mc-cuotas-n').textContent = MC.cartera;
+  $('mc-capital').textContent = L(MC.capital);
+  $('mc-interes').textContent = L(MC.interes);
+  $('mc-vieja').textContent = MC.cuotaVieja ? fechaCorta(MC.cuotaVieja) : '—';
+  $('mc-mod').textContent = MC.modalidad || '';
+  renderCuotas();
   $('mc-tel').value = MC.telefono || '';
   $('mc-com').value = '';
   $('mc-usar-prom').checked = false;
@@ -1258,6 +1495,35 @@ function togglePromesa(){
   $('mc-prom-box').style.display = $('mc-usar-prom').checked ? 'block' : 'none';
 }
 
+/**
+ * Desglose de las cuotas del cliente. El Balance es lo que realmente
+ * se debe de esa cuota: puede ser menor que Capital+Interés si hubo abono.
+ */
+function renderCuotas(){
+  if(!MC || !MC.cuotas.length){
+    $('mc-cuotas').innerHTML = '<tbody><tr><td style="border:none;color:var(--gris)">Sin cuotas en el reporte.</td></tr></tbody>';
+    return;
+  }
+  const hayAbono = MC.cuotas.some(q => Math.abs((q.capital + q.interes) - q.balance) > 0.01);
+  $('mc-cuotas').innerHTML =
+    '<thead><tr><th>Vence</th><th>Atraso</th><th>Capital</th><th>Interés</th><th>Saldo</th></tr></thead><tbody>' +
+    MC.cuotas.map((q,i) => {
+      const abono = Math.abs((q.capital + q.interes) - q.balance) > 0.01;
+      return '<tr' + (q.balance < 1 ? ' class="q-res"' : '') + '>' +
+        '<td class="nw' + (i === 0 ? ' q-vieja' : '') + '">' + fechaCorta(q.fecha) + '</td>' +
+        '<td class="nw" style="color:' + TRAMOS[tramoDe(q.atraso)].color + ';font-weight:600">' + q.atraso + 'd</td>' +
+        '<td class="nw">' + L(q.capital) + '</td>' +
+        '<td class="nw">' + L(q.interes) + '</td>' +
+        '<td class="nw"><b>' + L(q.balance) + '</b>' +
+          (abono ? '<div style="font-size:10.5px;color:var(--ok)">abono parcial</div>' : '') + '</td>' +
+      '</tr>';
+    }).join('') +
+    '<tr style="background:var(--cielo)"><td colspan="4"><b>Saldo total</b>' +
+      (hayAbono ? '<div style="font-size:10.5px;color:var(--gris);font-weight:400">algunas cuotas traen abono parcial</div>' : '') +
+      '</td><td class="nw"><b>' + L(MC.saldo) + '</b></td></tr>' +
+    '</tbody>';
+}
+
 function renderHistorialCliente(){
   const gs = MC.gestiones;
   const ps = D.promesas.filter(p => p.cliente_id === MC.id);
@@ -1268,13 +1534,6 @@ function renderHistorialCliente(){
   $('mc-hist-n').textContent = gs.length + ' gestiones · ' + ps.length + ' promesas';
 
   let html = '';
-  if(MC.comentario_reporte || MC.promesa_reporte || MC.contactado_reporte){
-    html += '<div class="del-reporte"><div class="dr-t">Del reporte de Sheets</div>' +
-      (MC.contactado_reporte ? '<div class="dr-l">Contactado: <b>' + esc(MC.contactado_reporte) + '</b></div>' : '') +
-      (MC.promesa_reporte ? '<div class="dr-l">Promesa: ' + esc(MC.promesa_reporte) + '</div>' : '') +
-      (MC.comentario_reporte ? '<div class="dr-l">' + esc(MC.comentario_reporte) + '</div>' : '') +
-      '</div>';
-  }
   if(!items.length){
     html += '<div style="color:var(--gris);font-size:13px">Todavía nadie ha registrado una gestión con este cliente. Sé el primero.</div>';
   } else {
@@ -1308,14 +1567,6 @@ function llamar(){
   const t = $('mc-tel').value.replace(/[^0-9+]/g,'');
   if(!t){ toast('Escribí un teléfono primero'); return; }
   window.location.href = 'tel:' + t;
-}
-function whatsapp(){
-  let t = $('mc-tel').value.replace(/[^0-9]/g,'');
-  if(!t){ toast('Escribí un teléfono primero'); return; }
-  if(t.length === 8) t = '504' + t;
-  const msg = 'Buen día ' + MC.nombre.split(' ')[0] + ', le escribimos de ' + (D.config.empresa || 'Más Pisto') +
-    ' por su cuota con ' + MC.atraso + ' días de atraso. ¿Cuándo podemos esperar su pago?';
-  window.open('https://wa.me/' + t + '?text=' + encodeURIComponent(msg), '_blank');
 }
 
 async function guardarGestion(){
@@ -1359,6 +1610,256 @@ async function guardarGestion(){
   cerrarCliente();
   toast(promesa ? 'Gestión y promesa guardadas' : 'Gestión guardada', 'k');
   ir(VISTA);
+}
+
+
+/* =====================================================================
+   MENSAJES DE WHATSAPP
+   ===================================================================== */
+
+/**
+ * Devuelve SOLO el primer nombre, con la capitalizacion arreglada.
+ * "KEVIN HUMBERTO CASTELLANOS GARCIA" -> "Kevin"
+ * "ana marisela ramirez"              -> "Ana"
+ * Si el primer token es una particula corta (de, la, del), toma el siguiente.
+ */
+function primerNombre(completo){
+  const partes = String(completo||'').trim().split(/\s+/).filter(Boolean);
+  if(!partes.length) return '';
+  const particulas = ['DE','DEL','LA','LAS','LOS','SAN','SANTA','MC','DA','DI'];
+  let tok = partes[0];
+  if(partes.length > 1 && particulas.indexOf(tok.toUpperCase()) !== -1) tok = partes[1];
+  return capitalizar(tok);
+}
+
+function capitalizar(t){
+  const s = String(t||'').trim();
+  if(!s) return '';
+  // Si ya viene en mayúsculas y minúsculas mezcladas, se respeta tal cual
+  if(s !== s.toUpperCase() && s !== s.toLowerCase()) return s;
+  return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+}
+
+const VARIABLES = [
+  { k:'nombre',          d:'Primer nombre del cliente' },
+  { k:'nombre_completo', d:'Nombre completo tal cual el reporte' },
+  { k:'atraso',          d:'Días de atraso de la cuota más vieja' },
+  { k:'saldo',           d:'Saldo total del cliente en Lempiras' },
+  { k:'cuotas',          d:'Cantidad de cuotas pendientes' },
+  { k:'cuota_vieja',     d:'Fecha de la cuota más vieja' },
+  { k:'capital',         d:'Capital pendiente' },
+  { k:'interes',         d:'Interés pendiente' },
+  { k:'cartera',         d:'Cartera del cliente' },
+  { k:'modalidad',       d:'Modalidad del crédito' },
+  { k:'empresa',         d:'Nombre de la empresa' },
+  { k:'gestor',          d:'Tu primer nombre' },
+  { k:'promesa_fecha',   d:'Fecha de la promesa vigente' },
+  { k:'promesa_monto',   d:'Monto de la promesa vigente' },
+  { k:'hoy',             d:'Fecha de hoy' }
+];
+
+function valoresDe(c){
+  const p = c ? (c.promVigente || c.promVencida) : null;
+  return {
+    nombre:          c ? primerNombre(c.nombre) : '',
+    nombre_completo: c ? c.nombre : '',
+    atraso:          c ? String(c.atraso) : '',
+    saldo:           c && c.saldo ? L(c.saldo) : '',
+    cuotas:          c && c.nCuotas ? String(c.nCuotas) : '',
+    cuota_vieja:     c && c.cuotaVieja ? fechaCorta(c.cuotaVieja) : '',
+    capital:         c && c.capital ? L(c.capital) : '',
+    interes:         c && c.interes ? L(c.interes) : '',
+    cartera:         c ? c.cartera : '',
+    modalidad:       c ? c.modalidad : '',
+    empresa:         D.config.empresa || 'Más Pisto',
+    gestor:          primerNombre(USER ? USER.nombre : ''),
+    promesa_fecha:   p ? fechaCorta(p.fecha_promesa) : '',
+    promesa_monto:   p ? L(p.monto) : '',
+    hoy:             fechaCorta(hoyStr())
+  };
+}
+
+/**
+ * Reemplaza {variable} por su valor. Tolera espacios: {  nombre }.
+ * Si marcarFaltantes va en true, las que no tienen valor quedan resaltadas
+ * en la vista previa para que el gestor las vea antes de enviar.
+ */
+function aplicarVars(texto, c, marcarFaltantes){
+  const v = valoresDe(c);
+  return String(texto||'').replace(/\{\s*([a-z_]+)\s*\}/gi, (todo, clave) => {
+    const k = clave.toLowerCase();
+    if(!(k in v)) return marcarFaltantes ? '<span class="falta">{' + esc(clave) + '}</span>' : todo;
+    if(v[k] === '')  return marcarFaltantes ? '<span class="falta">sin ' + esc(k) + '</span>' : '';
+    return marcarFaltantes ? esc(v[k]) : v[k];
+  });
+}
+
+/* ---------------- compositor ---------------- */
+let WA_SEL = null;
+
+function whatsapp(){
+  if(!MC) return;
+  let t = $('mc-tel').value.replace(/[^0-9]/g,'');
+  if(!t){ toast('Escribí un teléfono primero','m'); return; }
+  WA_SEL = null;
+  $('wa-sub').textContent = MC.nombre + ' · ' + L(MC.saldo) + ' · ' + MC.nCuotas +
+    (MC.nCuotas === 1 ? ' cuota' : ' cuotas') + ' · ' + MC.atraso + ' días';
+  $('wa-registrar').checked = true;
+  $('wa-guardar-plt').style.display = (USER.rol === 'gerente' || USER.rol === 'supervisor') ? 'inline-flex' : 'none';
+
+  const plt = D.plantillas || [];
+  $('wa-plantillas').innerHTML = plt.length
+    ? plt.map(p => '<div class="plt" data-id="' + esc(p.id) + '" onclick="elegirPlantilla(\'' + esc(p.id) + '\')">' +
+        '<div class="plt-n">' + esc(p.nombre) + '</div>' +
+        '<div class="plt-t">' + esc(aplicarVars(p.texto, MC, false)) + '</div></div>').join('')
+    : '<div style="color:var(--gris);font-size:13px">No hay plantillas todavía. Escribí el mensaje a mano o pedile al supervisor que agregue algunas.</div>';
+
+  $('wa-vars').innerHTML = VARIABLES.map(v =>
+    '<button class="var" onclick="insertarVar(\'wa-texto\',\'' + v.k + '\',previsualizarWA)" title="' + esc(v.d) + '">{' + v.k + '}</button>').join('');
+
+  $('wa-texto').value = plt.length ? plt[0].texto : '';
+  if(plt.length) elegirPlantilla(plt[0].id);
+  else previsualizarWA();
+  $('ov-wa').classList.add('on');
+}
+
+function elegirPlantilla(id){
+  const p = (D.plantillas||[]).find(x => x.id === id);
+  if(!p) return;
+  WA_SEL = p;
+  $('wa-texto').value = p.texto;
+  document.querySelectorAll('#wa-plantillas .plt').forEach(el => el.classList.toggle('on', el.dataset.id === id));
+  previsualizarWA();
+}
+
+function insertarVar(idCampo, clave, alTerminar){
+  const t = $(idCampo);
+  const ini = t.selectionStart === null ? t.value.length : t.selectionStart;
+  const fin = t.selectionEnd === null ? t.value.length : t.selectionEnd;
+  const marca = '{' + clave + '}';
+  t.value = t.value.slice(0, ini) + marca + t.value.slice(fin);
+  t.focus();
+  const pos = ini + marca.length;
+  t.setSelectionRange(pos, pos);
+  if(alTerminar) alTerminar();
+}
+
+function previsualizarWA(){
+  const txt = $('wa-texto').value;
+  const prev = $('wa-preview');
+  if(!txt.trim()){ prev.className = 'wa-burbuja vacia'; prev.textContent = 'El mensaje está vacío.'; $('wa-cuenta').textContent = '0'; return; }
+  prev.className = 'wa-burbuja';
+  prev.innerHTML = aplicarVars(txt, MC, true);
+  $('wa-cuenta').textContent = aplicarVars(txt, MC, false).length + ' caracteres';
+  // Si el gestor editó a mano, deja de estar marcada la plantilla
+  if(WA_SEL && txt !== WA_SEL.texto){
+    document.querySelectorAll('#wa-plantillas .plt').forEach(el => el.classList.remove('on'));
+    WA_SEL = null;
+  }
+}
+
+function enviarWA(){
+  if(!MC) return;
+  const txt = $('wa-texto').value.trim();
+  if(!txt){ toast('Escribí el mensaje antes de enviarlo','m'); return; }
+  let t = $('mc-tel').value.replace(/[^0-9]/g,'');
+  if(!t){ toast('Escribí un teléfono primero','m'); return; }
+  if(t.length === 8) t = '504' + t;
+
+  const final = aplicarVars(txt, MC, false);
+  window.open('https://wa.me/' + t + '?text=' + encodeURIComponent(final), '_blank');
+  cerrarModal('ov-wa');
+
+  if($('wa-registrar').checked){
+    // Deja lista la gestión: canal WhatsApp y el mensaje como comentario
+    const btnCanal = Array.from(document.querySelectorAll('[data-g="canal"]'))
+      .find(b => /whats/i.test(b.textContent));
+    if(btnCanal) elegir(btnCanal);
+    if(!$('mc-com').value.trim()){
+      $('mc-com').value = 'Se envió WhatsApp' + (WA_SEL ? ' (' + WA_SEL.nombre + ')' : '') + ': ' + final;
+    }
+    toast('Elegí el resultado y guardá la gestión');
+  }
+}
+
+/* ---------------- administración de plantillas ---------------- */
+const CLIENTE_EJEMPLO = {
+  nombre:'Ana Liceth Milla Miranda', atraso:158, saldo:18333.28, nCuotas:16,
+  cuotaVieja:'2026-03-15', capital:8333.28, interes:10000,
+  cartera:'Gestión Presencial', modalidad:'NIVELADO. SEMANAL domingo',
+  promVigente:{ fecha_promesa: hoyStr(), monto:1200 }, promVencida:null
+};
+
+function renderPlantillas(){
+  const plt = D.plantillas || [];
+  $('plt-vars').innerHTML = VARIABLES.map(v =>
+    '<div class="var-fila"><code>{' + v.k + '}</code><span class="d">' + esc(v.d) + '</span></div>').join('');
+  $('plt-list').innerHTML = plt.length
+    ? plt.map(p => '<div class="plt' + (String(p.activo||'SI').toUpperCase().indexOf('S')===0 ? '' : ' oculta') +
+        '" onclick=\'abrirPlantilla(' + JSON.stringify(p).replace(/'/g,'&#39;') + ')\'>' +
+        '<div class="plt-n">' + esc(p.nombre) +
+          (String(p.activo||'SI').toUpperCase().indexOf('S')===0 ? '' : '<span class="tag">Oculta</span>') + '</div>' +
+        '<div class="plt-t">' + esc(p.texto) + '</div></div>').join('')
+    : vacio('Sin plantillas','Creá la primera con el botón de arriba.');
+}
+
+let PLT_EDIT = null;
+function abrirPlantilla(p){
+  PLT_EDIT = p;
+  $('plt-titulo').textContent = p ? 'Editar plantilla' : 'Nueva plantilla';
+  $('plt-nom').value = p ? p.nombre : '';
+  $('plt-txt').value = p ? p.texto : 'Buen día {nombre}, le saludamos de {empresa}. Su cuota tiene {atraso} días de atraso.';
+  $('plt-act').value = p ? (String(p.activo||'SI').toUpperCase().indexOf('S')===0 ? 'SI' : 'NO') : 'SI';
+  $('plt-del').style.display = p ? 'flex' : 'none';
+  $('plt-vars-btn').innerHTML = VARIABLES.map(v =>
+    '<button class="var" onclick="insertarVar(\'plt-txt\',\'' + v.k + '\',previsualizarPlantilla)" title="' + esc(v.d) + '">{' + v.k + '}</button>').join('');
+  previsualizarPlantilla();
+  $('ov-plantilla').classList.add('on');
+}
+
+function previsualizarPlantilla(){
+  const txt = $('plt-txt').value;
+  const prev = $('plt-preview');
+  if(!txt.trim()){ prev.className = 'wa-burbuja vacia'; prev.textContent = 'El mensaje está vacío.'; return; }
+  prev.className = 'wa-burbuja';
+  prev.innerHTML = aplicarVars(txt, CLIENTE_EJEMPLO, true);
+}
+
+async function guardarPlantilla(){
+  const nombre = $('plt-nom').value.trim();
+  const texto = $('plt-txt').value.trim();
+  if(!nombre){ toast('La plantilla necesita un nombre','m'); return; }
+  if(!texto){ toast('La plantilla necesita un mensaje','m'); return; }
+  const r = await api('guardarPlantilla', {
+    usuario: USER.usuario,
+    id: PLT_EDIT ? PLT_EDIT.id : '',
+    nombre, texto, activo: $('plt-act').value
+  });
+  if(!r.ok){ toast(r.error,'m'); return; }
+  cerrarModal('ov-plantilla');
+  toast(r.creada ? 'Plantilla creada' : 'Plantilla actualizada','k');
+  await recargar(); ir('plantillas');
+}
+
+async function eliminarPlantilla(){
+  if(!PLT_EDIT) return;
+  if(!confirm('¿Eliminar la plantilla "' + PLT_EDIT.nombre + '"?')) return;
+  const r = await api('eliminarPlantilla', { usuario: USER.usuario, id: PLT_EDIT.id });
+  if(!r.ok){ toast(r.error,'m'); return; }
+  cerrarModal('ov-plantilla');
+  toast('Plantilla eliminada','k');
+  await recargar(); ir('plantillas');
+}
+
+async function guardarComoPlantilla(){
+  const texto = $('wa-texto').value.trim();
+  if(!texto){ toast('Escribí el mensaje primero','m'); return; }
+  const nombre = prompt('¿Con qué nombre guardamos esta plantilla?');
+  if(!nombre || !nombre.trim()) return;
+  const r = await api('guardarPlantilla', { usuario: USER.usuario, nombre: nombre.trim(), texto, activo:'SI' });
+  if(!r.ok){ toast(r.error,'m'); return; }
+  if(r.plantilla) D.plantillas.push(r.plantilla);
+  toast('Plantilla guardada','k');
 }
 
 /* =====================================================================
@@ -1577,18 +2078,16 @@ function renderEquipo(){
    CARGAR REPORTE
    ===================================================================== */
 const SINONIMOS = [
-  ['cartera_anterior',    ['CARTERA ANTERIOR','ZONA ANTERIOR','CARTERA ANT']],
-  ['fecha_cuota',         ['FECHA CUOTA','FECHA DE CUOTA','FECHA VENCIMIENTO','VENCIMIENTO','FECHA']],
-  ['atraso_dias',         ['ATRASO DIAS','DIAS ATRASO','DIAS DE ATRASO','DIAS MORA','DIAS EN MORA','ATRASO','MORA','DIAS']],
-  ['comentarios_reporte', ['COMENTARIOS','COMENTARIO','OBSERVACIONES','OBSERVACION','NOTAS','NOTA']],
-  ['contactado_reporte',  ['CONTACTADO','CONTACTO','SE CONTACTO']],
-  ['promesa_reporte',     ['PROMESAS','PROMESA','PROMESA DE PAGO']],
-  ['telefono',            ['TELEFONO','TELEFONOS','CELULAR','TEL','MOVIL','NUMERO']],
-  ['modalidad',           ['MODALIDAD','TIPO','PRODUCTO','PLAN']],
-  ['cliente',             ['CLIENTE','NOMBRE','NOMBRE CLIENTE','NOMBRE DEL CLIENTE','DEUDOR']],
-  ['cartera',             ['CARTERA','ZONA','GESTION','GESTOR']],
-  ['monto',               ['MONTO','SALDO','VALOR','CUOTA','MONTO CUOTA','SALDO TOTAL','DEUDA','MONTO MORA']],
-  ['num_reporte',         ['NO','NUM','NUMERO','ITEM','CORRELATIVO']]
+  ['fecha_cuota',  ['FECHA CUOTA','FECHA DE CUOTA','FECHA VENCIMIENTO','VENCIMIENTO','FECHA PAGO','FECHA']],
+  ['atraso_dias',  ['ATRASO DIAS','ATRASO EN DIAS','DIAS ATRASO','DIAS DE ATRASO','DIAS MORA','DIAS EN MORA','ATRASO','MORA']],
+  ['balance',      ['BALANCE','SALDO CUOTA','SALDO PENDIENTE','SALDO','MONTO CUOTA','MONTO','DEUDA']],
+  ['capital',      ['CAPITAL','ABONO CAPITAL','MONTO CAPITAL']],
+  ['interes',      ['INTERES','INTERESES','MONTO INTERES']],
+  ['telefono',     ['TELEFONO','TELEFONOS','CELULAR','MOVIL','TEL']],
+  ['modalidad',    ['MODALIDAD','TIPO','PRODUCTO','PLAN','FORMA DE PAGO']],
+  ['cliente',      ['CLIENTE','NOMBRE','NOMBRE CLIENTE','NOMBRE DEL CLIENTE','DEUDOR']],
+  ['cartera',      ['CARTERA','ZONA','GESTION','GESTOR']],
+  ['num_reporte',  ['NO','NUM','NUMERO','ITEM','CORRELATIVO']]
 ];
 
 function parseFecha(v){
@@ -1647,9 +2146,8 @@ function archivoElegido(file){
 
 function campoLegible(c){
   return ({ num_reporte:'Número', cliente:'Cliente', modalidad:'Modalidad', fecha_cuota:'Fecha de cuota',
-    atraso_dias:'Atraso en días', cartera:'Cartera', cartera_anterior:'Cartera anterior', monto:'Monto',
-    comentarios_reporte:'Comentarios', promesa_reporte:'Promesas', contactado_reporte:'Contactado',
-    telefono:'Teléfono' })[c] || c;
+    atraso_dias:'Atraso en días', cartera:'Cartera', capital:'Capital', interes:'Interés',
+    balance:'Balance (saldo)', telefono:'Teléfono' })[c] || c;
 }
 
 function procesarFilas(filas, nombreArchivo, nombreHoja){
@@ -1664,23 +2162,23 @@ function procesarFilas(filas, nombreArchivo, nombreHoja){
   }
 
   const datos = [];
+  let atrasosMalos = 0;
   for(let i=iCab+1; i<filas.length; i++){
     const f = filas[i] || [];
     const val = k => mapa[k] === undefined ? '' : f[mapa[k]];
     const nombre = String(val('cliente')==null?'':val('cliente')).trim();
     if(!nombre) continue;
+    const crudo = val('atraso_dias');
+    if(crudo !== '' && !isFinite(Number(crudo))) atrasosMalos++;
     datos.push({
       num_reporte: String(val('num_reporte')||'').trim(),
       cliente: nombre,
       modalidad: String(val('modalidad')||'').trim(),
       fecha_cuota: parseFecha(val('fecha_cuota')),
-      atraso_dias: String(num(val('atraso_dias'))),
+      capital: String(num(val('capital'))),
+      interes: String(num(val('interes'))),
+      balance: String(num(val('balance'))),
       cartera: String(val('cartera')||'').trim(),
-      cartera_anterior: String(val('cartera_anterior')||'').trim(),
-      monto: mapa.monto === undefined ? '' : String(num(val('monto'))),
-      comentarios_reporte: String(val('comentarios_reporte')||'').trim(),
-      promesa_reporte: String(val('promesa_reporte')||'').trim(),
-      contactado_reporte: String(val('contactado_reporte')||'').trim(),
       telefono: String(val('telefono')||'').trim()
     });
   }
@@ -1690,34 +2188,55 @@ function procesarFilas(filas, nombreArchivo, nombreHoja){
   }
 
   const previos = new Set(D.snapshot.map(s => s.cliente_id));
-  const nuevos = new Set(datos.map(d => cid(d.cliente)));
-  const entran = [...nuevos].filter(x => !previos.has(x)).length;
-  const salen = [...previos].filter(x => !nuevos.has(x)).length;
-  const dups = datos.length - nuevos.size;
+  const idsNuevos = new Set(datos.map(d => cid(d.cliente)));
+  const entran = [...idsNuevos].filter(x => !previos.has(x)).length;
+  const salen  = [...previos].filter(x => !idsNuevos.has(x)).length;
   const carteras = [...new Set(datos.map(d => d.cartera || 'Sin cartera'))];
+
+  // Saldo y cuotas por cliente, igual que lo hará la app
+  const porCli = {};
+  datos.forEach(d => {
+    const id = cid(d.cliente);
+    if(!porCli[id]) porCli[id] = { saldo:0, cuotas:0 };
+    porCli[id].saldo += num(d.balance);
+    porCli[id].cuotas++;
+  });
+  const umbral = D.config.umbral_residual === undefined ? 1 : num(D.config.umbral_residual);
+  const ids = Object.keys(porCli);
+  const saldoTotal = ids.reduce((s,k)=> s + porCli[k].saldo, 0);
+  const residuales = ids.filter(k => porCli[k].saldo < umbral).length;
+  const maxCuotas = ids.reduce((m,k)=> Math.max(m, porCli[k].cuotas), 0);
+  const sinFecha = datos.filter(d => !/^\d{4}-\d{2}-\d{2}/.test(d.fecha_cuota)).length;
 
   CARGA = { fecha_reporte: hoyStr(), filas: datos };
 
   const detectadas = SINONIMOS.map(p => p[0]).filter(c => mapa[c] !== undefined)
     .map(c => '<div class="map-row"><span>' + campoLegible(c) + '</span><span class="col">columna ' + (mapa[c]+1) + '</span></div>').join('');
-  const faltan = ['monto','telefono'].filter(c => mapa[c] === undefined);
+  const faltan = ['balance','capital','interes','telefono'].filter(c => mapa[c] === undefined);
 
   $('carga-preview').innerHTML =
     '<div class="panel-card">' +
       '<div class="pc-head"><div><h3>' + esc(nombreArchivo) + '</h3>' +
         '<div class="pc-sub">Hoja: ' + esc(nombreHoja) + '</div></div></div>' +
       '<div class="kpis" style="margin-bottom:14px">' +
-        kpi('i-azul','cartera','Filas', datos.length, 'con nombre de cliente') +
-        kpi('i-err','alerta','Entran', entran, 'nuevos en mora') +
-        kpi('i-ok','billete','Salen', salen, 'ya no aparecen') +
-        kpi('i-viol','equipo','Carteras', carteras.length, carteras.slice(0,2).join(', ')) +
+        kpi('i-azul','equipo','Clientes', ids.length, datos.length + ' cuotas · hasta ' + maxCuotas + ' por cliente') +
+        kpi('i-err','billete','Saldo en mora', L(saldoTotal), 'suma de la columna Balance') +
+        kpi('i-ok','cartera','Entran / Salen', entran + ' / ' + salen, 'contra el reporte anterior') +
+        kpi('i-viol','panel','Carteras', carteras.length, carteras.slice(0,2).join(', ')) +
       '</div>' +
-      (dups ? '<div class="msg no">Hay ' + dups + ' fila(s) con nombre repetido. Solo se conservará una gestión por cliente; revisá el archivo si eso no es lo esperado.</div>' : '') +
-      (faltan.length ? '<div class="msg" style="background:var(--amber-lt);color:#7A5B12;border:1px solid #F0E2BC">No encontré columna de <b>' +
-        faltan.map(campoLegible).join('</b> ni de <b>') + '</b>. Se puede cargar igual, pero el monto de las promesas habrá que escribirlo a mano.</div>' : '') +
+      (mapa.balance === undefined
+        ? '<div class="msg no">No encontré la columna <b>Balance</b>. Sin ella no puedo calcular el saldo de los clientes. Revisá el encabezado del archivo.</div>' : '') +
+      (sinFecha ? '<div class="msg no">' + sinFecha + ' fila(s) sin fecha de cuota válida. Esas cuotas quedarán sin atraso calculado.</div>' : '') +
+      (atrasosMalos ? '<div class="msg" style="background:var(--cielo);color:var(--azul);border:1px solid #C7DFFB">' +
+        atrasosMalos + ' fila(s) traen el atraso inválido (<b>inf</b>). El atraso se recalcula desde la fecha de cuota en todas las filas, así que no afecta.</div>' : '') +
+      (residuales ? '<div class="msg" style="background:#F3EEFE;color:#5B3FBF;border:1px solid #DDCEF5">' +
+        residuales + ' cliente(s) con saldo menor a ' + L(umbral) + '. Se cargan igual pero quedan aparte, en el filtro <b>Saldo residual</b>.</div>' : '') +
+      (faltan.length ? '<div class="msg" style="background:var(--amber-lt);color:#7A5B12;border:1px solid #F0E2BC">Sin columna de <b>' +
+        faltan.map(campoLegible).join('</b> ni de <b>') + '</b>. Se puede cargar igual.</div>' : '') +
       '<div class="sec-h"><h4>Columnas detectadas</h4></div>' + detectadas +
-      '<div class="fld" style="margin-top:16px"><label>Fecha del reporte</label><input type="date" id="carga-fecha" value="' + hoyStr() + '"></div>' +
-      '<button class="btn btn-b btn-full" id="carga-btn" onclick="confirmarCarga()">Cargar ' + datos.length + ' filas</button>' +
+      '<div class="fld" style="margin-top:16px"><label>Fecha del reporte <small>desde acá se calcula el atraso de cada cuota</small></label>' +
+        '<input type="date" id="carga-fecha" value="' + hoyStr() + '"></div>' +
+      '<button class="btn btn-b btn-full" id="carga-btn" onclick="confirmarCarga()">Cargar ' + datos.length + ' cuotas de ' + ids.length + ' clientes</button>' +
       '<button class="btn btn-g btn-full" style="margin-top:9px" onclick="CARGA=null;document.getElementById(\'carga-preview\').innerHTML=\'\'">Cancelar</button>' +
     '</div>';
 }
@@ -1743,7 +2262,7 @@ async function confirmarCarga(){
       toast(r.error,'m');
       return;
     }
-    if(esUltimo) toast('Reporte cargado: ' + r.insertadas + ' filas · ' + r.clientes_nuevos + ' clientes nuevos','k');
+    if(esUltimo) toast('Cargado: ' + r.insertadas + ' cuotas de ' + (r.clientes_del_dia||0) + ' clientes','k');
   }
   CARGA = null;
   $('carga-preview').innerHTML = '';
