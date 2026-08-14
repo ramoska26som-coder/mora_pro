@@ -192,8 +192,30 @@
   .vacio .vt{font-family:'Poppins';font-weight:600;font-size:15.5px;color:var(--azul-tinta);margin-bottom:5px}
   .vacio p{font-size:13.5px;max-width:400px;margin:0 auto}
 
-  .c-saldo{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:10px;
+  .c-saldo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;
     padding-top:10px;border-top:1px solid var(--linea)}
+  .medidor{display:flex;align-items:center;gap:9px;margin-left:auto;flex:none}
+  .medidor-b{display:flex;gap:2.5px;align-items:flex-end}
+  .medidor-b i{width:5px;height:15px;border-radius:2px;background:var(--linea);display:block}
+  .medidor-t{font-size:11px;font-weight:700;font-family:'Poppins';white-space:nowrap}
+  .med-1  .medidor-b i{background:var(--ok)}          .med-1  .medidor-t{color:var(--ok)}
+  .med-2  .medidor-b i{background:var(--amarillo-oscuro)} .med-2 .medidor-t{color:#8A6D00}
+  .med-3  .medidor-b i{background:#E07B39}            .med-3  .medidor-t{color:#B85D1C}
+  .med-4  .medidor-b i{background:var(--error)}       .med-4  .medidor-t{color:var(--error)}
+  .medidor .mas{font-size:10px;font-weight:700;color:var(--gris);font-family:'Poppins';margin-left:1px}
+  .card.unica{border-left-width:5px}
+  .card.acum{border-left-width:5px;box-shadow:var(--sombra-sm),inset 4px 0 0 rgba(214,59,59,.12)}
+  .hoy-punto{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--azul);margin-right:4px}
+  .comp-fila{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--linea)}
+  .comp-fila:last-child{border-bottom:none}
+  .comp-ic{width:34px;height:34px;border-radius:10px;flex:none;display:grid;place-items:center;
+    font-family:'Poppins';font-weight:800;font-size:13px}
+  .comp-t{flex:1;min-width:0}
+  .comp-n{font-family:'Poppins';font-weight:600;font-size:13.5px}
+  .comp-s{font-size:11.5px;color:var(--gris);margin-top:1px}
+  .comp-v{text-align:right;flex:none}
+  .comp-v .a{font-family:'Poppins';font-weight:800;font-size:16px;line-height:1}
+  .comp-v .b{font-size:11px;color:var(--gris)}
   .cs-monto{font-family:'Poppins';font-weight:800;font-size:19px;color:var(--azul-tinta);line-height:1}
   .cs-det{font-size:11.5px;color:var(--gris)}
   .saldo-caja{background:linear-gradient(135deg,var(--azul),var(--azul-oscuro));color:#fff;
@@ -499,6 +521,11 @@
 
           <div class="dash-row dash-2b">
             <div class="panel-card">
+              <h3>Composición de la cartera</h3>
+              <div class="pc-sub">Una sola cuota contra mora acumulada</div>
+              <div id="composicion"></div>
+            </div>
+            <div class="panel-card">
               <h3>Saldo por cartera</h3>
               <div class="pc-sub">Lempiras en mora y número de clientes</div>
               <div id="por-cartera"></div>
@@ -515,6 +542,7 @@
         <section id="v-gestion" class="vista">
           <p class="sub-t" id="gestion-sub">—</p>
           <div class="chips-row" id="chips-est"></div>
+          <div class="chips-row" id="chips-cuotas" style="padding-bottom:14px"></div>
           <div class="filtros">
             <input class="busca" id="f-txt" placeholder="Buscar cliente…" oninput="renderGestion()">
             <select id="f-cart" onchange="renderGestion()"><option value="">Todas las carteras</option></select>
@@ -531,6 +559,7 @@
               <option value="prioridad">Prioridad</option>
               <option value="atraso">Mayor atraso</option>
               <option value="saldo">Mayor saldo</option>
+              <option value="cuotas">Más cuotas acumuladas</option>
               <option value="nombre">Nombre A–Z</option>
               <option value="cartera">Cartera</option>
             </select>
@@ -827,7 +856,7 @@
    CONTROL DE MORA · MÁS PISTO
    Pegá abajo la URL del despliegue de Apps Script (termina en /exec)
    ===================================================================== */
-const API_URL = 'https://script.google.com/macros/s/AKfycbxduGGy41kNhCQT5Mc-WHTkANWNRJghGmtS57GiTxTzyTDrOxgxWIl5YiBIUSiRU4VP/exec';
+const API_URL = 'PEGA_AQUI_LA_URL_DE_TU_APPS_SCRIPT';
 
 const ICO = {
   panel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
@@ -879,7 +908,7 @@ let VISTA = 'dashboard';
 let MC = null, TIMER = null, T0 = 0;
 let CARGA = null;
 let AVISADAS = {};
-let RANGO_DASH = 'hoy', RANGO_EQ = '7', FILTRO_EST = '';
+let RANGO_DASH = 'hoy', RANGO_EQ = '7', FILTRO_EST = '', FILTRO_CUOTAS = '';
 
 /* ---------------- utilidades ---------------- */
 const $ = id => document.getElementById(id);
@@ -1154,6 +1183,10 @@ function enriquecer(){
       modalidades,
       atraso, tramo: tramoDe(atraso),
       residual: saldo < umbral,
+      // Composición de la deuda: una sola cuota (y si vence hoy) o mora acumulada
+      esUnica: g.cuotas.length === 1,
+      esDelDia: g.cuotas.length === 1 && atraso === 0,
+      acumulada: g.cuotas.length > 1,
       telefono: r.telefono || '', apariciones: num(r.apariciones),
       gestiones: gs, gestionadoHoy: hoyGs.length > 0, gestionesHoy: hoyGs.length,
       ultima: gs[0] || null,
@@ -1283,6 +1316,7 @@ function renderDashboard(){
   barras('por-resultado', agrupar(gs, g => g.resultado || 'Sin resultado'), 'Sin resultados registrados.');
   barras('por-canal',     agrupar(gs, g => g.canal || 'Sin canal'), 'Sin canales registrados.');
   barrasMonto('por-cartera', act, 'No hay cuentas en el reporte.');
+  renderComposicion(act);
 }
 
 function agrupar(arr, fn){
@@ -1300,6 +1334,39 @@ function barras(id, datos, textoVacio){
       '<div class="hbar-top"><span class="l">' + esc(d.k) + '</span><span class="v">' + d.n + '</span></div>' +
       '<div class="hbar-track"><div class="hbar-fill" style="width:' + (d.n/max*100) + '%"></div></div>' +
     '</div>').join('');
+}
+
+/**
+ * Divide la cartera entre quienes deben una sola cuota (cobro fácil,
+ * atacar antes de que se acumulen) y quienes ya arrastran varias.
+ */
+function renderComposicion(act){
+  const grupos = [
+    { k:'hoy',    nom:'Cuota de hoy',   sub:'una cuota, vence hoy',      col:'var(--azul)',            bg:'var(--cielo)',   f:c=>c.esDelDia },
+    { k:'unica',  nom:'Una sola cuota', sub:'ya vencida, sin acumular',  col:'var(--ok)',              bg:'var(--ok-lt)',   f:c=>c.esUnica && !c.esDelDia },
+    { k:'pocas',  nom:'2 a 3 cuotas',   sub:'mora empezando',            col:'var(--amarillo-oscuro)', bg:'#FFF8DC',        f:c=>c.nCuotas>=2 && c.nCuotas<=3 },
+    { k:'muchas', nom:'4 o más cuotas', sub:'mora arrastrada',           col:'var(--error)',           bg:'var(--error-lt)',f:c=>c.nCuotas>=4 }
+  ];
+  const total = act.reduce((s,c)=>s+c.saldo,0) || 1;
+  $('composicion').innerHTML = grupos.map(g => {
+    const cs = act.filter(g.f);
+    const saldo = cs.reduce((s,c)=>s+c.saldo,0);
+    return '<div class="comp-fila" style="' + (cs.length ? 'cursor:pointer' : 'opacity:.45') + '"' +
+      (cs.length ? ' onclick="irAComposicion(\'' + g.k + '\')"' : '') + '>' +
+      '<div class="comp-ic" style="background:' + g.bg + ';color:' + g.col + '">' + cs.length + '</div>' +
+      '<div class="comp-t"><div class="comp-n">' + g.nom + '</div><div class="comp-s">' + g.sub + '</div></div>' +
+      '<div class="comp-v"><div class="a">' + L(saldo) + '</div>' +
+        '<div class="b">' + Math.round(saldo/total*100) + '% del saldo</div></div>' +
+    '</div>';
+  }).join('');
+}
+
+function irAComposicion(k){
+  FILTRO_EST = '';
+  FILTRO_CUOTAS = k === 'hoy' ? 'hoy' : k === 'unica' ? 'unica' : 'varias';
+  ir('gestion');
+  if(k === 'pocas')  $('f-ord').value = 'cuotas';
+  if(k === 'muchas'){ $('f-ord').value = 'cuotas'; renderGestion(); }
 }
 
 /** Barras de saldo por cartera, en Lempiras. */
@@ -1332,6 +1399,12 @@ function chipEstado(v, texto, n){
 }
 function setEstado(v){ FILTRO_EST = v; renderGestion(); }
 
+function chipCuotas(v, texto, n){
+  return '<button class="chip' + (FILTRO_CUOTAS === v ? ' on' : '') + '" onclick="setCuotas(\'' + v + '\')">' +
+    texto + '<span class="n">' + n + '</span></button>';
+}
+function setCuotas(v){ FILTRO_CUOTAS = (FILTRO_CUOTAS === v ? '' : v); renderGestion(); }
+
 function clientesFiltrados(){
   const txt = normNombre($('f-txt').value);
   const cart = $('f-cart').value, mod = $('f-mod').value;
@@ -1348,12 +1421,16 @@ function clientesFiltrados(){
     if(FILTRO_EST === 'prom'  && !c.promVigente) return false;
     if(FILTRO_EST === 'venc'  && !c.promVencida) return false;
     if(FILTRO_EST === 'nunca' && c.gestiones.length) return false;
+    if(FILTRO_CUOTAS === 'hoy'    && !c.esDelDia) return false;
+    if(FILTRO_CUOTAS === 'unica'  && !c.esUnica) return false;
+    if(FILTRO_CUOTAS === 'varias' && !c.acumulada) return false;
     return true;
   });
 
   if(ord === 'prioridad') lista.sort((a,b)=> b.prioridad - a.prioridad);
   if(ord === 'atraso')    lista.sort((a,b)=> b.atraso - a.atraso);
   if(ord === 'saldo')     lista.sort((a,b)=> b.saldo - a.saldo);
+  if(ord === 'cuotas')    lista.sort((a,b)=> b.nCuotas - a.nCuotas || b.saldo - a.saldo);
   if(ord === 'nombre')    lista.sort((a,b)=> a.nombre.localeCompare(b.nombre,'es'));
   if(ord === 'cartera')   lista.sort((a,b)=> (a.cartera+a.nombre).localeCompare(b.cartera+b.nombre,'es'));
   return lista;
@@ -1370,6 +1447,12 @@ function renderGestion(){
     chipEstado('venc',  'Promesa vencida',  act.filter(c=>c.promVencida).length) +
     chipEstado('nunca', 'Nunca gestionados',act.filter(c=>!c.gestiones.length).length) +
     (resid ? chipEstado('resid','Saldo residual', resid) : '');
+
+  const delDia = act.filter(c=>c.esDelDia).length;
+  $('chips-cuotas').innerHTML =
+    (delDia ? chipCuotas('hoy',    'Cuota de hoy',  delDia) : '') +
+    chipCuotas('unica',  'Una sola cuota', act.filter(c=>c.esUnica).length) +
+    chipCuotas('varias', 'Mora acumulada', act.filter(c=>c.acumulada).length);
 
   const lista = clientesFiltrados();
   const hechos = act.filter(c=>c.gestionadoHoy).length;
@@ -1389,6 +1472,7 @@ function renderGestion(){
   $('cli-list').innerHTML = lista.slice(0,400).map(c => {
     const t = TRAMOS[c.tramo];
     let tags = '';
+    if(c.esDelDia)           tags += '<span class="tag b"><span class="hoy-punto"></span>Cuota de hoy</span>';
     if(c.residual)           tags += '<span class="tag v">Saldo residual</span>';
     if(c.gestionadoHoy)      tags += '<span class="tag k">Gestionado hoy</span>';
     if(c.promVencida)        tags += '<span class="tag m">Promesa vencida</span>';
@@ -1400,7 +1484,8 @@ function renderGestion(){
       ? 'Último contacto: ' + fechaCorta(c.ultima.fecha) + ' · ' + esc(c.ultima.resultado || c.ultima.canal) + ' · ' + esc(c.ultima.gestor_nombre || c.ultima.gestor)
       : 'Sin contactos registrados';
 
-    return '<div class="card" style="border-left-color:' + t.color + '" onclick="abrirCliente(\'' + c.id + '\')">' +
+    return '<div class="card ' + (c.acumulada ? 'acum' : 'unica') + '" style="border-left-color:' + t.color +
+      '" onclick="abrirCliente(\'' + c.id + '\')">' +
       '<div class="c-top">' +
         '<div style="min-width:0">' +
           '<div class="c-nom">' + esc(c.nombre) + '</div>' +
@@ -1410,8 +1495,8 @@ function renderGestion(){
       '</div>' +
       '<div class="c-saldo">' +
         '<div class="cs-monto">' + L(c.saldo) + '</div>' +
-        '<div class="cs-det">' + c.nCuotas + (c.nCuotas === 1 ? ' cuota pendiente' : ' cuotas pendientes') +
-          (c.cuotaVieja ? ' · desde ' + fechaCorta(c.cuotaVieja) : '') + '</div>' +
+        '<div class="cs-det">' + (c.cuotaVieja ? 'desde ' + fechaCorta(c.cuotaVieja) : '') + '</div>' +
+        medidorCuotas(c) +
       '</div>' +
       (tags ? '<div class="c-meta">' + tags + '</div>' : '') +
       '<div class="c-ult">' + esc(ult) + '</div>' +
@@ -1422,6 +1507,25 @@ function renderGestion(){
     $('cli-list').innerHTML += '<div style="text-align:center;color:var(--gris);font-size:12.5px;padding:14px">' +
       'Mostrando las primeras 400. Usá los filtros para acotar.</div>';
   }
+}
+
+/**
+ * Medidor de cuotas: una barrita por cuota pendiente, con el color
+ * subiendo de verde a rojo según se acumulan. Permite ver de un vistazo
+ * quién tiene una sola cuota y quién arrastra mora.
+ */
+function medidorCuotas(c){
+  const n = c.nCuotas;
+  const nivel = n === 1 ? 1 : n <= 3 ? 2 : n <= 6 ? 3 : 4;
+  const visibles = Math.min(n, 10);
+  let barras = '';
+  for(let i=0;i<visibles;i++) barras += '<i></i>';
+  const texto = n === 1
+    ? (c.esDelDia ? 'cuota de hoy' : '1 cuota')
+    : n + ' cuotas';
+  return '<div class="medidor med-' + nivel + '" title="' + n + (n===1?' cuota pendiente':' cuotas pendientes') + '">' +
+    '<div class="medidor-b">' + barras + (n > 10 ? '<span class="mas">+' + (n-10) + '</span>' : '') + '</div>' +
+    '<span class="medidor-t">' + texto + '</span></div>';
 }
 
 function siguienteCliente(){
@@ -1443,8 +1547,9 @@ function abrirCliente(id){
     (MC.residual ? ' · <b style="color:#7C5CE0">saldo residual</b>' : '');
 
   $('mc-saldo').textContent = L(MC.saldo);
-  $('mc-saldo-det').textContent = MC.nCuotas + (MC.nCuotas === 1 ? ' cuota pendiente' : ' cuotas pendientes') +
-    (MC.cuotaVieja ? ' · la más vieja del ' + fechaCorta(MC.cuotaVieja) : '');
+  $('mc-saldo-det').textContent = (MC.esDelDia ? 'Cuota de hoy · vence ' + fechaCorta(MC.cuotaVieja)
+      : MC.esUnica ? 'Una sola cuota, del ' + fechaCorta(MC.cuotaVieja)
+      : MC.nCuotas + ' cuotas acumuladas desde el ' + fechaCorta(MC.cuotaVieja));
   $('mc-cuotas-n').textContent = MC.cartera;
   $('mc-capital').textContent = L(MC.capital);
   $('mc-interes').textContent = L(MC.interes);
